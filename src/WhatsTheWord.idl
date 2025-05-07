@@ -1,0 +1,45 @@
+module WhatsTheWord {
+
+    //For leaderboard data
+    struct PlayerEntry {
+        string username;
+        long games_played;
+        long wins;
+        long losses;
+        string last_played; // e.g., "2025-04-22 15:30:00"
+    };
+
+    //for lobby data
+    struct LobbyData {
+        boolean matchReady;
+        long timeLeft;
+        sequence<string> playersInLobby;
+    };
+
+    typedef sequence<PlayerEntry> PlayerList; // this is the array of PlayerEntry
+
+    //Exception when logging in
+    exception InvalidCredentials {
+        string message;
+    };
+    //Exception when user active
+    exception UserActive {
+        string message;
+    };
+
+    interface WhatsTheWordInterface {
+
+        //Login and logout
+        string register(in string username, in string password); // add user registration
+        void login(in string username, in string password) raises (InvalidCredentials, UserActive);
+        void logout(in string username);
+
+        //Leaderboard
+        PlayerList getTopPlayers(); // return the array of PlayerEntry
+
+        //Lobby
+        boolean joinLobby(in string username);
+        LobbyData checkLobbyStatus(in string username);
+        void leaveLobby(in string username);
+    };
+};
