@@ -42,31 +42,147 @@ public class WhatsTheWordImplementation extends  WhatsTheWordInterfacePOA {
 
     @Override
     public void login(String username, String password) throws InvalidCredentials, UserActive {
+        logger.info("Attempting login for: " + username);
+
+        //check local activeUsers varaible to see if user is already logged in
+        if (activeUsers.contains(username)) {
+            logger.warning("Login failed: " + username + " is already logged in.");
+            throw new UserActive("User is already logged in.");
+        }
+
+        if (!dbHelper.validateUserFromDB(username, password)) {
+            logger.warning("Login failed: Invalid credentials for " + username);
+            throw new InvalidCredentials("Invalid username or password.");
+        }
+
+        dbHelper.updateUserStatus(username, "online");
+        activeUsers.add(username);
+        logger.info(username + " logged in successfully.");
 
     }
 
     @Override
     public void logout(String username) {
-
+        activeUsers.remove(username);
+        dbHelper.updateUserStatus(username, "offline");
+        logger.info(username + " logged out.");
     }
 
     @Override
     public PlayerEntry[] getTopPlayers() {
-        return new PlayerEntry[0];
+        return dbHelper.getTopPlayers();
     }
+
+    private final List<LobbyEntry> lobbyQueue = Collections.synchronizedList(new ArrayList<>());
+    private long lobbyStartTime = -1;
 
     @Override
-    public boolean joinLobby(String username) {
-        return false;
+    public synchronized boolean joinLobby(String username) {
+        System.out.println("Adding \"" + username + "\" to the current lobby");
+
+        // Only start countdown when the first person joins
+        if (lobbyQueue.isEmpty()) {
+            lobbyStartTime = System.currentTimeMillis();
+        }
+
+        // Avoid duplicate joins
+        for (LobbyEntry entry : lobbyQueue) {
+            if (entry.username.equals(username)) {
+                return true;
+            }
+        }
+
+        lobbyQueue.add(new LobbyEntry(username, System.currentTimeMillis()));
+        return true;
     }
 
+    private final Map<String, String> hashmapOfPlayers = new HashMap<>();
+    private final Map<String, GameInstance> activeGames = new HashMap<>();
+
+
+    private final Map<String, Set<String>> guessedLettersMap = new HashMap<>();
+
+    private long matchConfirmedTime = -1; // Track when match was confirmed
     @Override
     public LobbyData checkLobbyStatus(String username) {
-        return null;
+        long now = System.currentTimeMillis();
+
+        synchronized (lobbyQueue) {
+            // Cleanup old entries
+            lobbyQueue.removeIf(entry -> now - entry.timestamp > 10000);
+
+            // Reset timer if lobby is empty
+            if (lobbyQueue.isEmpty()) {
+                lobbyStartTime = -1;
+                matchConfirmedTime = -1;
+            }
+
+            List<String> players = new ArrayList<>();
+            for (LobbyEntry entry : lobbyQueue) {
+                players.add(entry.username);
+            }
+
+            long timeElapsed = (lobbyStartTime == -1) ? 0 : now - lobbyStartTime;
+            long secondsRemaining = Math.max(0, (10000 - timeElapsed) / 1000);
+
+            boolean matchReady = false;
+
+            // When countdown ends and 2+ players are present
+            if (lobbyQueue.size() >= 2 && secondsRemaining == 0 && matchConfirmedTime == -1) {
+                // Mark match as ready and remember when it was triggered
+                matchReady = true;
+                matchConfirmedTime = now;
+                createGame(players);
+            } else if (matchConfirmedTime != -1 && now - matchConfirmedTime < 2000) {
+                // Still within the 2-second grace period
+                matchReady = true;
+            } else if (matchConfirmedTime != -1 && now - matchConfirmedTime >= 2000) {
+                // Grace period has ended, reset lobby
+                lobbyQueue.clear();
+                lobbyStartTime = -1;
+                matchConfirmedTime = -1;
+            }
+
+            LobbyData data = new LobbyData();
+            data.matchReady = matchReady;
+            data.timeLeft = (int) secondsRemaining;
+            data.playersInLobby = players.toArray(new String[0]);
+
+            return data;
+        }
+    }
+
+    private void createGame(List<String> players) {
+        String gameId = UUID.randomUUID().toString();
+
+        GameInstance game = new GameInstance(gameId, players, new ArrayList<>(wordList));
+        game.startTimer();
+        activeGames.put(gameId, game);
+
+        //log the game lobby once its made
+        System.out.println("=== Match is starting with players: ===");
+        for (String player : players) {
+            System.out.println("- " + player);
+            hashmapOfPlayers.put(player, gameId);
+        }
+        System.out.println("Game ID: " + gameId);
+        System.out.println("======================================");
     }
 
     @Override
     public void leaveLobby(String username) {
-
+        lobbyQueue.removeIf(entry -> entry.username.equals(username));
     }
+
+    //STRUCTURE FOR HANDLING LOBBY ENTRIES
+    private static class LobbyEntry {
+        String username;
+        long timestamp;
+
+        LobbyEntry(String username, long timestamp) {
+            this.username = username;
+            this.timestamp = timestamp;
+        }
+    }
+
 }
