@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module type="JAVA_MODULE" version="4">
+  <component name="NewModuleRootManager" inherit-compiler-output="true">
+    <exclude-output />
+    <content url="file://$MODULE_DIR$">
+      <sourceFolder url="file://$MODULE_DIR$" isTestSource="false" />
+    </content>
+    <orderEntry type="inheritedJdk" />
+    <orderEntry type="sourceFolder" forTests="false" />
+    <orderEntry type="module-library">
+      <library>
+        <CLASSES>
+          <root url="file://C:/amazon-corretto-8.452.09.1-windows-x86-jdk/jdk1.8.0_452/lib" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES>
+          <root url="file://C:/amazon-corretto-8.452.09.1-windows-x86-jdk/jdk1.8.0_452/lib" />
+        </SOURCES>
+        <jarDirectory url="file://C:/amazon-corretto-8.452.09.1-windows-x86-jdk/jdk1.8.0_452/lib" recursive="false" />
+        <jarDirectory url="file://C:/amazon-corretto-8.452.09.1-windows-x86-jdk/jdk1.8.0_452/lib" recursive="false" type="SOURCES" />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library>
+        <CLASSES>
+          <root url="file://C:/jacorb-3.9-binary/jacorb-3.9/lib" />
+        </CLASSES>
+        <JAVADOC />
+        <NATIVE>
+          <root url="file://C:/jacorb-3.9-binary/jacorb-3.9/lib" />
+        </NATIVE>
+        <SOURCES />
+        <jarDirectory url="file://C:/jacorb-3.9-binary/jacorb-3.9/lib" recursive="false" />
+      </library>
+    </orderEntry>
+  </component>
+</module>
