@@ -28,7 +28,7 @@ public class RegistrationController {
     // Set up listeners and show frame
     private void setupView() {
         view.addRegisterListener(new RegisterHandler());
-        view.addBackListener(e -> goBack());
+        //view.addBackListener(e -> goBack());
 
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setContentPane(view);
@@ -38,10 +38,10 @@ public class RegistrationController {
     }
 
     // Back button logic
-    private void goBack() {
-        frame.dispose();
-        ClientMain.showStartupGUI();
-    }
+//    private void goBack() {
+//        frame.dispose();
+//        ClientMain.showStartupGUI();
+//    }
 
     // Button listener for registration
     class RegisterHandler implements ActionListener {
@@ -76,7 +76,7 @@ public class RegistrationController {
                 view.showMessage("Registration successful, redirecting to home.");
                 frame.dispose();
                 Point windowLocation = frame.getLocation();
-                new HomeController(model.getStub(), username, windowLocation);
+                //new HomeController(model.getStub(), username, windowLocation);
             } else {
                 view.showMessage("Registration failed: " + result);
             }
