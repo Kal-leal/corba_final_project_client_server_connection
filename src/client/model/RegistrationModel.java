@@ -1,4 +1,4 @@
-package src.client.model;
+package client.model;
 
 import WhatsTheWord.WhatsTheWordInterface;
 
