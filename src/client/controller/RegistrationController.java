@@ -12,6 +12,7 @@ import java.awt.event.ActionListener;
 
 /**
  * This class handles the functionality on the Registration view
+ * It also validates the behavior of user inputs
  */
 public class RegistrationController {
     private final RegistrationView view;

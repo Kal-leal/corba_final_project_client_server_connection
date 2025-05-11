@@ -7,7 +7,7 @@ import java.awt.event.ActionListener;
 /**
  * This class serves as the Registration user interface
  * wherein new user register their name and password are store in database
- * and will use as their credential to login in the game
+ * and will use as their credentials to login in the game
  */
 public class RegistrationView extends JPanel{
     private final JTextField txtUsername;
