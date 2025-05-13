@@ -1,8 +1,11 @@
-package src.server;
+package server;
 
+import WhatsTheWord.PlayerEntry;
 import WhatsTheWord.UserActive;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.logging.Logger;
 
 public class WhatsTheWordDatabaseHelper {
@@ -84,4 +87,112 @@ public class WhatsTheWordDatabaseHelper {
             e.printStackTrace();
         }
     }
+
+    protected PlayerEntry[] getTopPlayers() {
+        List<PlayerEntry> players = new ArrayList<>();
+
+        try (
+                Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+                PreparedStatement stmt = conn.prepareStatement(
+                        "SELECT u.username, l.games_played, l.wins, l.losses, l.last_played " +
+                                "FROM leaderboard l JOIN users u ON l.user_id = u.user_id " +
+                                "ORDER BY l.wins DESC, l.last_played DESC LIMIT 5"
+                );
+                ResultSet rs = stmt.executeQuery()
+        ) {
+            while (rs.next()) { // get all rows + join the user_id to the username from users table
+                PlayerEntry p = new PlayerEntry();
+                p.username = rs.getString("username");
+                p.games_played = rs.getInt("games_played");
+                p.wins = rs.getInt("wins");
+                p.losses = rs.getInt("losses");
+                p.last_played = rs.getString("last_played");
+                players.add(p);
+            }
+        } catch (SQLException e) {
+            System.err.println("SERVER ERROR: Failed to fetch leaderboard.");
+            e.printStackTrace();
+        }
+
+        return players.toArray(new PlayerEntry[0]);
+    }
+
+    protected String registerNewUser(String username, String password) {
+        String sqlCheck = "SELECT COUNT(*) FROM users WHERE username = ?";
+        String sqlInsert = "INSERT INTO users (username, password, role, status) VALUES (?, ?, 'user', 'offline')";
+
+        try (
+                Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+                PreparedStatement checkStmt = conn.prepareStatement(sqlCheck);
+                PreparedStatement insertStmt = conn.prepareStatement(sqlInsert)
+        ) {
+            // Check for duplicates
+            checkStmt.setString(1, username);
+            ResultSet rs = checkStmt.executeQuery();
+            if (rs.next() && rs.getInt(1) > 0) {
+                return "Username already exists";
+            }
+
+            // Proceed with insert
+            insertStmt.setString(1, username);
+            insertStmt.setString(2, password);
+            int rows = insertStmt.executeUpdate();
+
+            if (rows > 0) {
+                logger.info("User registered successfully: " + username);
+                return "OK";
+            } else {
+                return "Failed to register user";
+            }
+
+        } catch (SQLException e) {
+            logger.severe("Database error during registration for " + username + ": " + e.getMessage());
+            return "Database error: " + e.getMessage();
+        }
+    }
+
+    protected void updatePlayerStats(List<String> players, String winner) {
+        try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD)) {
+            for (String username : players) {
+                boolean isWinner = username.equals(winner);
+
+                // Step 1: Get user_id from username
+                int userId = -1;
+                try (PreparedStatement getUserIdStmt = conn.prepareStatement(
+                        "SELECT user_id FROM users WHERE username = ?")) {
+                    getUserIdStmt.setString(1, username);
+                    ResultSet rs = getUserIdStmt.executeQuery();
+                    if (rs.next()) {
+                        userId = rs.getInt("user_id");
+                    } else {
+                        System.out.println("Username not found: " + username);
+                        continue; // skip if no such user
+                    }
+                    rs.close();
+                }
+
+                // Step 2: Insert or update leaderboard row using user_id
+                try (PreparedStatement stmt = conn.prepareStatement(
+                        "INSERT INTO leaderboard (user_id, games_played, wins, losses, last_played) " +
+                                "VALUES (?, 1, ?, ?, NOW()) " +
+                                "ON DUPLICATE KEY UPDATE " +
+                                "games_played = games_played + 1, " +
+                                "wins = wins + ?, " +
+                                "losses = losses + ?, " +
+                                "last_played = NOW()")) {
+
+                    stmt.setInt(1, userId);
+                    stmt.setInt(2, isWinner ? 1 : 0);  // initial wins
+                    stmt.setInt(3, isWinner ? 0 : 1);  // initial losses
+                    stmt.setInt(4, isWinner ? 1 : 0);  // update wins
+                    stmt.setInt(5, isWinner ? 0 : 1);  // update losses
+
+                    stmt.executeUpdate();
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace(); // or proper logging
+        }
+    }
+
 }

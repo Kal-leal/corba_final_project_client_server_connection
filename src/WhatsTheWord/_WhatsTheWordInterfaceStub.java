@@ -5,7 +5,7 @@ package WhatsTheWord;
  * Generated from IDL interface "WhatsTheWordInterface".
  *
  * @author JacORB IDL compiler V 3.9
- * @version generated at May 7, 2025, 11:49:51 PM
+ * @version generated at 05 14, 25 12:08:57 AM
  */
 
 public class _WhatsTheWordInterfaceStub
@@ -21,7 +21,7 @@ public class _WhatsTheWordInterfaceStub
 	}
 
 	public final static java.lang.Class _opsClass = WhatsTheWord.WhatsTheWordInterfaceOperations.class;
-	public void leaveLobby(java.lang.String username)
+	public void submitGuess(java.lang.String username, java.lang.String letter)
 	{
 		while(true)
 		{
@@ -31,9 +31,11 @@ public class _WhatsTheWordInterfaceStub
 				org.omg.CORBA.portable.OutputStream _os = null;
 				try
 				{
-					_os = _request( "leaveLobby", true);
-					java.lang.String tmpResult5 = username;
-_os.write_string( tmpResult5 );
+					_os = _request( "submitGuess", true);
+					java.lang.String tmpResult10 = username;
+_os.write_string( tmpResult10 );
+					java.lang.String tmpResult11 = letter;
+_os.write_string( tmpResult11 );
 					_is = _invoke(_os);
 					return;
 				}
@@ -72,13 +74,13 @@ _os.write_string( tmpResult5 );
 		}
 		else
 		{
-			org.omg.CORBA.portable.ServantObject _so = _servant_preinvoke( "leaveLobby", _opsClass );
+			org.omg.CORBA.portable.ServantObject _so = _servant_preinvoke( "submitGuess", _opsClass );
 			if( _so == null )
 				continue;
 			WhatsTheWordInterfaceOperations _localServant = (WhatsTheWordInterfaceOperations)_so.servant;
 			try
 			{
-				_localServant.leaveLobby(username);
+				_localServant.submitGuess(username,letter);
 				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
 					((org.omg.CORBA.portable.ServantObjectExt)_so).normalCompletion();
 				return;
@@ -105,7 +107,7 @@ _os.write_string( tmpResult5 );
 
 	}
 
-	public java.lang.String register(java.lang.String username, java.lang.String password)
+	public boolean joinLobby(java.lang.String username)
 	{
 		while(true)
 		{
@@ -115,13 +117,11 @@ _os.write_string( tmpResult5 );
 				org.omg.CORBA.portable.OutputStream _os = null;
 				try
 				{
-					_os = _request( "register", true);
-					java.lang.String tmpResult6 = username;
-_os.write_string( tmpResult6 );
-					java.lang.String tmpResult7 = password;
-_os.write_string( tmpResult7 );
+					_os = _request( "joinLobby", true);
+					java.lang.String tmpResult12 = username;
+_os.write_string( tmpResult12 );
 					_is = _invoke(_os);
-					java.lang.String _result = _is.read_string();
+					boolean _result = _is.read_boolean();
 					return _result;
 				}
 				catch( org.omg.CORBA.portable.RemarshalException _rx )
@@ -159,98 +159,14 @@ _os.write_string( tmpResult7 );
 		}
 		else
 		{
-			org.omg.CORBA.portable.ServantObject _so = _servant_preinvoke( "register", _opsClass );
+			org.omg.CORBA.portable.ServantObject _so = _servant_preinvoke( "joinLobby", _opsClass );
 			if( _so == null )
 				continue;
 			WhatsTheWordInterfaceOperations _localServant = (WhatsTheWordInterfaceOperations)_so.servant;
-			java.lang.String _result;
+			boolean _result;
 			try
 			{
-				_result = _localServant.register(username,password);
-				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
-					((org.omg.CORBA.portable.ServantObjectExt)_so).normalCompletion();
-				return _result;
-			}
-			catch (RuntimeException re) 
-			{
-				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
-					((org.omg.CORBA.portable.ServantObjectExt)_so).exceptionalCompletion(re);
-				throw re;
-			}
-			catch (java.lang.Error err) 
-			{
-				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
-					((org.omg.CORBA.portable.ServantObjectExt)_so).exceptionalCompletion(err);
-				throw err;
-			}
-			finally
-			{
-				_servant_postinvoke(_so);
-			}
-		}
-
-		}
-
-	}
-
-	public WhatsTheWord.PlayerEntry[] getTopPlayers()
-	{
-		while(true)
-		{
-			if(! this._is_local())
-			{
-				org.omg.CORBA.portable.InputStream _is = null;
-				org.omg.CORBA.portable.OutputStream _os = null;
-				try
-				{
-					_os = _request( "getTopPlayers", true);
-					_is = _invoke(_os);
-					WhatsTheWord.PlayerEntry[] _result = WhatsTheWord.PlayerListHelper.read(_is);
-					return _result;
-				}
-				catch( org.omg.CORBA.portable.RemarshalException _rx )
-					{
-						continue;
-					}
-				catch( org.omg.CORBA.portable.ApplicationException _ax )
-				{
-					String _id = _ax.getId();
-					try
-					{
-							_ax.getInputStream().close();
-					}
-					catch (java.io.IOException e)
-					{
-						throw new RuntimeException("Unexpected exception " + e.toString() );
-					}
-					throw new RuntimeException("Unexpected exception " + _id );
-			}
-			finally
-			{
-				if (_os != null)
-				{
-					try
-					{
-						_os.close();
-					}
-					catch (java.io.IOException e)
-					{
-						throw new RuntimeException("Unexpected exception " + e.toString() );
-					}
-				}
-				this._releaseReply(_is);
-			}
-		}
-		else
-		{
-			org.omg.CORBA.portable.ServantObject _so = _servant_preinvoke( "getTopPlayers", _opsClass );
-			if( _so == null )
-				continue;
-			WhatsTheWordInterfaceOperations _localServant = (WhatsTheWordInterfaceOperations)_so.servant;
-			WhatsTheWord.PlayerEntry[] _result;
-			try
-			{
-				_result = _localServant.getTopPlayers();
+				_result = _localServant.joinLobby(username);
 				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
 					((org.omg.CORBA.portable.ServantObjectExt)_so).normalCompletion();
 				return _result;
@@ -288,8 +204,8 @@ _os.write_string( tmpResult7 );
 				try
 				{
 					_os = _request( "checkLobbyStatus", true);
-					java.lang.String tmpResult8 = username;
-_os.write_string( tmpResult8 );
+					java.lang.String tmpResult13 = username;
+_os.write_string( tmpResult13 );
 					_is = _invoke(_os);
 					WhatsTheWord.LobbyData _result = WhatsTheWord.LobbyDataHelper.read(_is);
 					return _result;
@@ -363,6 +279,264 @@ _os.write_string( tmpResult8 );
 
 	}
 
+	public WhatsTheWord.GameData fetchGameData(java.lang.String username)
+	{
+		while(true)
+		{
+			if(! this._is_local())
+			{
+				org.omg.CORBA.portable.InputStream _is = null;
+				org.omg.CORBA.portable.OutputStream _os = null;
+				try
+				{
+					_os = _request( "fetchGameData", true);
+					java.lang.String tmpResult14 = username;
+_os.write_string( tmpResult14 );
+					_is = _invoke(_os);
+					WhatsTheWord.GameData _result = WhatsTheWord.GameDataHelper.read(_is);
+					return _result;
+				}
+				catch( org.omg.CORBA.portable.RemarshalException _rx )
+					{
+						continue;
+					}
+				catch( org.omg.CORBA.portable.ApplicationException _ax )
+				{
+					String _id = _ax.getId();
+					try
+					{
+							_ax.getInputStream().close();
+					}
+					catch (java.io.IOException e)
+					{
+						throw new RuntimeException("Unexpected exception " + e.toString() );
+					}
+					throw new RuntimeException("Unexpected exception " + _id );
+			}
+			finally
+			{
+				if (_os != null)
+				{
+					try
+					{
+						_os.close();
+					}
+					catch (java.io.IOException e)
+					{
+						throw new RuntimeException("Unexpected exception " + e.toString() );
+					}
+				}
+				this._releaseReply(_is);
+			}
+		}
+		else
+		{
+			org.omg.CORBA.portable.ServantObject _so = _servant_preinvoke( "fetchGameData", _opsClass );
+			if( _so == null )
+				continue;
+			WhatsTheWordInterfaceOperations _localServant = (WhatsTheWordInterfaceOperations)_so.servant;
+			WhatsTheWord.GameData _result;
+			try
+			{
+				_result = _localServant.fetchGameData(username);
+				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
+					((org.omg.CORBA.portable.ServantObjectExt)_so).normalCompletion();
+				return _result;
+			}
+			catch (RuntimeException re) 
+			{
+				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
+					((org.omg.CORBA.portable.ServantObjectExt)_so).exceptionalCompletion(re);
+				throw re;
+			}
+			catch (java.lang.Error err) 
+			{
+				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
+					((org.omg.CORBA.portable.ServantObjectExt)_so).exceptionalCompletion(err);
+				throw err;
+			}
+			finally
+			{
+				_servant_postinvoke(_so);
+			}
+		}
+
+		}
+
+	}
+
+	public void logout(java.lang.String username)
+	{
+		while(true)
+		{
+			if(! this._is_local())
+			{
+				org.omg.CORBA.portable.InputStream _is = null;
+				org.omg.CORBA.portable.OutputStream _os = null;
+				try
+				{
+					_os = _request( "logout", true);
+					java.lang.String tmpResult15 = username;
+_os.write_string( tmpResult15 );
+					_is = _invoke(_os);
+					return;
+				}
+				catch( org.omg.CORBA.portable.RemarshalException _rx )
+					{
+						continue;
+					}
+				catch( org.omg.CORBA.portable.ApplicationException _ax )
+				{
+					String _id = _ax.getId();
+					try
+					{
+							_ax.getInputStream().close();
+					}
+					catch (java.io.IOException e)
+					{
+						throw new RuntimeException("Unexpected exception " + e.toString() );
+					}
+					throw new RuntimeException("Unexpected exception " + _id );
+			}
+			finally
+			{
+				if (_os != null)
+				{
+					try
+					{
+						_os.close();
+					}
+					catch (java.io.IOException e)
+					{
+						throw new RuntimeException("Unexpected exception " + e.toString() );
+					}
+				}
+				this._releaseReply(_is);
+			}
+		}
+		else
+		{
+			org.omg.CORBA.portable.ServantObject _so = _servant_preinvoke( "logout", _opsClass );
+			if( _so == null )
+				continue;
+			WhatsTheWordInterfaceOperations _localServant = (WhatsTheWordInterfaceOperations)_so.servant;
+			try
+			{
+				_localServant.logout(username);
+				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
+					((org.omg.CORBA.portable.ServantObjectExt)_so).normalCompletion();
+				return;
+			}
+			catch (RuntimeException re) 
+			{
+				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
+					((org.omg.CORBA.portable.ServantObjectExt)_so).exceptionalCompletion(re);
+				throw re;
+			}
+			catch (java.lang.Error err) 
+			{
+				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
+					((org.omg.CORBA.portable.ServantObjectExt)_so).exceptionalCompletion(err);
+				throw err;
+			}
+			finally
+			{
+				_servant_postinvoke(_so);
+			}
+		}
+
+		}
+
+	}
+
+	public java.lang.String register(java.lang.String username, java.lang.String password)
+	{
+		while(true)
+		{
+			if(! this._is_local())
+			{
+				org.omg.CORBA.portable.InputStream _is = null;
+				org.omg.CORBA.portable.OutputStream _os = null;
+				try
+				{
+					_os = _request( "register", true);
+					java.lang.String tmpResult16 = username;
+_os.write_string( tmpResult16 );
+					java.lang.String tmpResult17 = password;
+_os.write_string( tmpResult17 );
+					_is = _invoke(_os);
+					java.lang.String _result = _is.read_string();
+					return _result;
+				}
+				catch( org.omg.CORBA.portable.RemarshalException _rx )
+					{
+						continue;
+					}
+				catch( org.omg.CORBA.portable.ApplicationException _ax )
+				{
+					String _id = _ax.getId();
+					try
+					{
+							_ax.getInputStream().close();
+					}
+					catch (java.io.IOException e)
+					{
+						throw new RuntimeException("Unexpected exception " + e.toString() );
+					}
+					throw new RuntimeException("Unexpected exception " + _id );
+			}
+			finally
+			{
+				if (_os != null)
+				{
+					try
+					{
+						_os.close();
+					}
+					catch (java.io.IOException e)
+					{
+						throw new RuntimeException("Unexpected exception " + e.toString() );
+					}
+				}
+				this._releaseReply(_is);
+			}
+		}
+		else
+		{
+			org.omg.CORBA.portable.ServantObject _so = _servant_preinvoke( "register", _opsClass );
+			if( _so == null )
+				continue;
+			WhatsTheWordInterfaceOperations _localServant = (WhatsTheWordInterfaceOperations)_so.servant;
+			java.lang.String _result;
+			try
+			{
+				_result = _localServant.register(username,password);
+				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
+					((org.omg.CORBA.portable.ServantObjectExt)_so).normalCompletion();
+				return _result;
+			}
+			catch (RuntimeException re) 
+			{
+				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
+					((org.omg.CORBA.portable.ServantObjectExt)_so).exceptionalCompletion(re);
+				throw re;
+			}
+			catch (java.lang.Error err) 
+			{
+				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
+					((org.omg.CORBA.portable.ServantObjectExt)_so).exceptionalCompletion(err);
+				throw err;
+			}
+			finally
+			{
+				_servant_postinvoke(_so);
+			}
+		}
+
+		}
+
+	}
+
 	public void login(java.lang.String username, java.lang.String password) throws WhatsTheWord.InvalidCredentials,WhatsTheWord.UserActive
 	{
 		while(true)
@@ -374,10 +548,10 @@ _os.write_string( tmpResult8 );
 				try
 				{
 					_os = _request( "login", true);
-					java.lang.String tmpResult9 = username;
-_os.write_string( tmpResult9 );
-					java.lang.String tmpResult10 = password;
-_os.write_string( tmpResult10 );
+					java.lang.String tmpResult18 = username;
+_os.write_string( tmpResult18 );
+					java.lang.String tmpResult19 = password;
+_os.write_string( tmpResult19 );
 					_is = _invoke(_os);
 					return;
 				}
@@ -479,7 +653,7 @@ _os.write_string( tmpResult10 );
 
 	}
 
-	public boolean joinLobby(java.lang.String username)
+	public void leaveLobby(java.lang.String username)
 	{
 		while(true)
 		{
@@ -489,95 +663,9 @@ _os.write_string( tmpResult10 );
 				org.omg.CORBA.portable.OutputStream _os = null;
 				try
 				{
-					_os = _request( "joinLobby", true);
-					java.lang.String tmpResult11 = username;
-_os.write_string( tmpResult11 );
-					_is = _invoke(_os);
-					boolean _result = _is.read_boolean();
-					return _result;
-				}
-				catch( org.omg.CORBA.portable.RemarshalException _rx )
-					{
-						continue;
-					}
-				catch( org.omg.CORBA.portable.ApplicationException _ax )
-				{
-					String _id = _ax.getId();
-					try
-					{
-							_ax.getInputStream().close();
-					}
-					catch (java.io.IOException e)
-					{
-						throw new RuntimeException("Unexpected exception " + e.toString() );
-					}
-					throw new RuntimeException("Unexpected exception " + _id );
-			}
-			finally
-			{
-				if (_os != null)
-				{
-					try
-					{
-						_os.close();
-					}
-					catch (java.io.IOException e)
-					{
-						throw new RuntimeException("Unexpected exception " + e.toString() );
-					}
-				}
-				this._releaseReply(_is);
-			}
-		}
-		else
-		{
-			org.omg.CORBA.portable.ServantObject _so = _servant_preinvoke( "joinLobby", _opsClass );
-			if( _so == null )
-				continue;
-			WhatsTheWordInterfaceOperations _localServant = (WhatsTheWordInterfaceOperations)_so.servant;
-			boolean _result;
-			try
-			{
-				_result = _localServant.joinLobby(username);
-				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
-					((org.omg.CORBA.portable.ServantObjectExt)_so).normalCompletion();
-				return _result;
-			}
-			catch (RuntimeException re) 
-			{
-				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
-					((org.omg.CORBA.portable.ServantObjectExt)_so).exceptionalCompletion(re);
-				throw re;
-			}
-			catch (java.lang.Error err) 
-			{
-				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
-					((org.omg.CORBA.portable.ServantObjectExt)_so).exceptionalCompletion(err);
-				throw err;
-			}
-			finally
-			{
-				_servant_postinvoke(_so);
-			}
-		}
-
-		}
-
-	}
-
-	public void logout(java.lang.String username)
-	{
-		while(true)
-		{
-			if(! this._is_local())
-			{
-				org.omg.CORBA.portable.InputStream _is = null;
-				org.omg.CORBA.portable.OutputStream _os = null;
-				try
-				{
-					_os = _request( "logout", true);
-					java.lang.String tmpResult12 = username;
-_os.write_string( tmpResult12 );
+					_os = _request( "leaveLobby", true);
+					java.lang.String tmpResult20 = username;
+_os.write_string( tmpResult20 );
 					_is = _invoke(_os);
 					return;
 				}
@@ -616,16 +704,100 @@ _os.write_string( tmpResult12 );
 		}
 		else
 		{
-			org.omg.CORBA.portable.ServantObject _so = _servant_preinvoke( "logout", _opsClass );
+			org.omg.CORBA.portable.ServantObject _so = _servant_preinvoke( "leaveLobby", _opsClass );
 			if( _so == null )
 				continue;
 			WhatsTheWordInterfaceOperations _localServant = (WhatsTheWordInterfaceOperations)_so.servant;
 			try
 			{
-				_localServant.logout(username);
+				_localServant.leaveLobby(username);
 				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
 					((org.omg.CORBA.portable.ServantObjectExt)_so).normalCompletion();
 				return;
+			}
+			catch (RuntimeException re) 
+			{
+				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
+					((org.omg.CORBA.portable.ServantObjectExt)_so).exceptionalCompletion(re);
+				throw re;
+			}
+			catch (java.lang.Error err) 
+			{
+				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
+					((org.omg.CORBA.portable.ServantObjectExt)_so).exceptionalCompletion(err);
+				throw err;
+			}
+			finally
+			{
+				_servant_postinvoke(_so);
+			}
+		}
+
+		}
+
+	}
+
+	public WhatsTheWord.PlayerEntry[] getTopPlayers()
+	{
+		while(true)
+		{
+			if(! this._is_local())
+			{
+				org.omg.CORBA.portable.InputStream _is = null;
+				org.omg.CORBA.portable.OutputStream _os = null;
+				try
+				{
+					_os = _request( "getTopPlayers", true);
+					_is = _invoke(_os);
+					WhatsTheWord.PlayerEntry[] _result = WhatsTheWord.PlayerListHelper.read(_is);
+					return _result;
+				}
+				catch( org.omg.CORBA.portable.RemarshalException _rx )
+					{
+						continue;
+					}
+				catch( org.omg.CORBA.portable.ApplicationException _ax )
+				{
+					String _id = _ax.getId();
+					try
+					{
+							_ax.getInputStream().close();
+					}
+					catch (java.io.IOException e)
+					{
+						throw new RuntimeException("Unexpected exception " + e.toString() );
+					}
+					throw new RuntimeException("Unexpected exception " + _id );
+			}
+			finally
+			{
+				if (_os != null)
+				{
+					try
+					{
+						_os.close();
+					}
+					catch (java.io.IOException e)
+					{
+						throw new RuntimeException("Unexpected exception " + e.toString() );
+					}
+				}
+				this._releaseReply(_is);
+			}
+		}
+		else
+		{
+			org.omg.CORBA.portable.ServantObject _so = _servant_preinvoke( "getTopPlayers", _opsClass );
+			if( _so == null )
+				continue;
+			WhatsTheWordInterfaceOperations _localServant = (WhatsTheWordInterfaceOperations)_so.servant;
+			WhatsTheWord.PlayerEntry[] _result;
+			try
+			{
+				_result = _localServant.getTopPlayers();
+				if ( _so instanceof org.omg.CORBA.portable.ServantObjectExt) 
+					((org.omg.CORBA.portable.ServantObjectExt)_so).normalCompletion();
+				return _result;
 			}
 			catch (RuntimeException re) 
 			{

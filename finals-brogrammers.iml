@@ -8,7 +8,7 @@
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
-    <orderEntry type="module-library">
+    <orderEntry type="module-library" exported="">
       <library>
         <CLASSES>
           <root url="file://C:/amazon-corretto-8.452.09.1-windows-x86-jdk/jdk1.8.0_452/lib" />
@@ -21,7 +21,7 @@
         <jarDirectory url="file://C:/amazon-corretto-8.452.09.1-windows-x86-jdk/jdk1.8.0_452/lib" recursive="false" type="SOURCES" />
       </library>
     </orderEntry>
-    <orderEntry type="module-library">
+    <orderEntry type="module-library" exported="">
       <library>
         <CLASSES>
           <root url="file://C:/jacorb-3.9-binary/jacorb-3.9/lib" />

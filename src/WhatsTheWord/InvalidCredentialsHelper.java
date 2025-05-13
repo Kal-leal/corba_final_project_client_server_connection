@@ -5,7 +5,7 @@ package WhatsTheWord;
  * Generated from IDL exception "InvalidCredentials".
  *
  * @author JacORB IDL compiler V 3.9
- * @version generated at May 7, 2025, 11:49:51 PM
+ * @version generated at 05 14, 25 12:08:57 AM
  */
 
 public abstract class InvalidCredentialsHelper
@@ -68,7 +68,7 @@ public abstract class InvalidCredentialsHelper
 	public static void write (final org.omg.CORBA.portable.OutputStream out, final WhatsTheWord.InvalidCredentials s)
 	{
 		out.write_string(id());
-		java.lang.String tmpResult3 = s.message;
-out.write_string( tmpResult3 );
+		java.lang.String tmpResult8 = s.message;
+out.write_string( tmpResult8 );
 	}
 }

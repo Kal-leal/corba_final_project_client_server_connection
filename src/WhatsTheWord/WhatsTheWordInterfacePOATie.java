@@ -6,7 +6,7 @@ import org.omg.PortableServer.POA;
  * Generated from IDL interface "WhatsTheWordInterface".
  *
  * @author JacORB IDL compiler V 3.9
- * @version generated at May 7, 2025, 11:49:51 PM
+ * @version generated at 05 14, 25 12:08:57 AM
  */
 
 public class WhatsTheWordInterfacePOATie
@@ -52,29 +52,9 @@ public class WhatsTheWordInterfacePOATie
 		}
 		return super._default_POA();
 	}
-	public void leaveLobby(java.lang.String username)
+	public void submitGuess(java.lang.String username, java.lang.String letter)
 	{
-_delegate.leaveLobby(username);
-	}
-
-	public java.lang.String register(java.lang.String username, java.lang.String password)
-	{
-		return _delegate.register(username,password);
-	}
-
-	public WhatsTheWord.PlayerEntry[] getTopPlayers()
-	{
-		return _delegate.getTopPlayers();
-	}
-
-	public WhatsTheWord.LobbyData checkLobbyStatus(java.lang.String username)
-	{
-		return _delegate.checkLobbyStatus(username);
-	}
-
-	public void login(java.lang.String username, java.lang.String password) throws WhatsTheWord.InvalidCredentials,WhatsTheWord.UserActive
-	{
-_delegate.login(username,password);
+_delegate.submitGuess(username,letter);
 	}
 
 	public boolean joinLobby(java.lang.String username)
@@ -82,9 +62,39 @@ _delegate.login(username,password);
 		return _delegate.joinLobby(username);
 	}
 
+	public WhatsTheWord.LobbyData checkLobbyStatus(java.lang.String username)
+	{
+		return _delegate.checkLobbyStatus(username);
+	}
+
+	public WhatsTheWord.GameData fetchGameData(java.lang.String username)
+	{
+		return _delegate.fetchGameData(username);
+	}
+
 	public void logout(java.lang.String username)
 	{
 _delegate.logout(username);
+	}
+
+	public java.lang.String register(java.lang.String username, java.lang.String password)
+	{
+		return _delegate.register(username,password);
+	}
+
+	public void login(java.lang.String username, java.lang.String password) throws WhatsTheWord.InvalidCredentials,WhatsTheWord.UserActive
+	{
+_delegate.login(username,password);
+	}
+
+	public void leaveLobby(java.lang.String username)
+	{
+_delegate.leaveLobby(username);
+	}
+
+	public WhatsTheWord.PlayerEntry[] getTopPlayers()
+	{
+		return _delegate.getTopPlayers();
 	}
 
 }

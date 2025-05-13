@@ -16,6 +16,16 @@ module WhatsTheWord {
         sequence<string> playersInLobby;
     };
 
+    //for game data
+    struct GameData {
+        string currentWord;
+        string guessedLetters;
+        long remainingTime;
+        string currentPhase;
+        string winnerUsername;
+        string finalWinnerUsername;
+    };
+
     typedef sequence<PlayerEntry> PlayerList; // this is the array of PlayerEntry
 
     //Exception when logging in
@@ -29,10 +39,10 @@ module WhatsTheWord {
 
     interface WhatsTheWordInterface {
 
-        //Login and logout
-        string register(in string username, in string password); // add user registration
+        //Login and logout and registration
         void login(in string username, in string password) raises (InvalidCredentials, UserActive);
         void logout(in string username);
+        string register(in string username, in string password);
 
         //Leaderboard
         PlayerList getTopPlayers(); // return the array of PlayerEntry
@@ -41,5 +51,9 @@ module WhatsTheWord {
         boolean joinLobby(in string username);
         LobbyData checkLobbyStatus(in string username);
         void leaveLobby(in string username);
+
+        //Game
+        GameData fetchGameData(in string username);
+        void submitGuess(in string username, in string letter);
     };
 };

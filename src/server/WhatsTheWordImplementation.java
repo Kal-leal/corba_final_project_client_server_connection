@@ -9,15 +9,22 @@ import java.sql.*;
 import java.util.*;
 import java.util.logging.*;
 
-public class WhatsTheWordImplementation extends  WhatsTheWordInterfacePOA {
-
+public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
     private final Set<String> activeUsers = new HashSet<>();
-    private final WhatsTheWordDatabaseHelper dbHelper;
+    private final server.WhatsTheWordDatabaseHelper dbHelper;
     private static final Logger logger = Logger.getLogger(WhatsTheWordImplementation.class.getName());
-    private static final String wordsFilePath = "src/java/words.txt";
+    private static final String wordsFilePath = "src/Server_Java/words.txt";
     private final List<String> wordList = new ArrayList<>();
 
-    public WhatsTheWordImplementation {
+    static {
+        LogManager.getLogManager().reset();
+        ConsoleHandler handler = new ConsoleHandler();
+        handler.setLevel(Level.ALL);
+        logger.addHandler(handler);
+        logger.setLevel(Level.ALL);
+    }
+
+    public WhatsTheWordImplementation() {
         //create db helper
         dbHelper = new WhatsTheWordDatabaseHelper();
         //on initialization, set all users to offline
@@ -32,12 +39,6 @@ public class WhatsTheWordImplementation extends  WhatsTheWordInterfacePOA {
         } catch (IOException e) {
             logger.severe("Failed to load words from file: " + e.getMessage());
         }
-
-    }
-
-    @Override
-    public String register(String username, String password) {
-        return dbHelper.registerNewUser(username, password);
     }
 
     @Override
@@ -58,7 +59,6 @@ public class WhatsTheWordImplementation extends  WhatsTheWordInterfacePOA {
         dbHelper.updateUserStatus(username, "online");
         activeUsers.add(username);
         logger.info(username + " logged in successfully.");
-
     }
 
     @Override
@@ -66,6 +66,11 @@ public class WhatsTheWordImplementation extends  WhatsTheWordInterfacePOA {
         activeUsers.remove(username);
         dbHelper.updateUserStatus(username, "offline");
         logger.info(username + " logged out.");
+    }
+
+    @Override
+    public String register(String username, String password) {
+        return dbHelper.registerNewUser(username, password);
     }
 
     @Override
@@ -96,10 +101,10 @@ public class WhatsTheWordImplementation extends  WhatsTheWordInterfacePOA {
         return true;
     }
 
+    //first argument = player, second argument = roomID
     private final Map<String, String> hashmapOfPlayers = new HashMap<>();
+    //first argument = roomID, second argument = gameinstance
     private final Map<String, GameInstance> activeGames = new HashMap<>();
-
-
     private final Map<String, Set<String>> guessedLettersMap = new HashMap<>();
 
     private long matchConfirmedTime = -1; // Track when match was confirmed
@@ -174,6 +179,34 @@ public class WhatsTheWordImplementation extends  WhatsTheWordInterfacePOA {
         lobbyQueue.removeIf(entry -> entry.username.equals(username));
     }
 
+    @Override
+    public synchronized GameData fetchGameData(String username) {
+        GameData data = new GameData();
+
+        // Get game ID for the player
+        String gameId = hashmapOfPlayers.get(username);
+        if (gameId == null) {
+            data.currentWord = "No game assigned";
+            return data;
+        }
+
+        GameInstance game = activeGames.get(gameId);
+
+        // Update phase before anything else
+        game.updatePhaseIfNeeded();
+
+        String actualWord = game.getCurrentWord();
+        String guessed = game.getGuessedLetters(username);
+
+        data.currentWord = actualWord;
+        data.guessedLetters = guessed;  // Correct: assign the user's guessed letters
+        data.remainingTime = game.getRemainingTime();
+        data.currentPhase = game.getCurrentPhase();
+        data.winnerUsername = game.getWinnerUsername(); // Can be "" if no winner
+        data.finalWinnerUsername = game.getFinalWinner();
+        return data;
+    }
+
     //STRUCTURE FOR HANDLING LOBBY ENTRIES
     private static class LobbyEntry {
         String username;
@@ -183,6 +216,26 @@ public class WhatsTheWordImplementation extends  WhatsTheWordInterfacePOA {
             this.username = username;
             this.timestamp = timestamp;
         }
+    }
+
+    @Override
+    public synchronized void submitGuess(String username, String letter) {
+        // Step 1: Find the game ID of this player
+        String gameId = hashmapOfPlayers.get(username);
+        if (gameId == null) {
+            logger.warning("Guess submission failed: no game found for " + username);
+            return;
+        }
+
+        // Step 2: Get the corresponding game instance
+        GameInstance game = activeGames.get(gameId);
+        if (game == null) {
+            logger.warning("Guess submission failed: no active game found for ID " + gameId);
+            return;
+        }
+
+        // Step 3: Submit the guess to that GameInstance
+        game.submitGuess(username, (letter.toLowerCase()).charAt(0));
     }
 
 }
