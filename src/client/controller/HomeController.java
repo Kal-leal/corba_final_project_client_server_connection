@@ -1,8 +1,8 @@
 package client.controller;
 
-import client.view.HomeView;
-import client.model.HomeModel;
-import client.view.LoginView;
+import Client_Java.view.HomeView;
+import Client_Java.model.HomeModel;
+import Client_Java.view.LoginView;
 import WhatsTheWord.WhatsTheWordInterface;
 
 import javax.swing.*;
@@ -27,18 +27,31 @@ public class HomeController {
     // Start the HomeView and set up listeners
     public void startHomeView(Point location) {
         homeFrame.setLocation(location);
-        // Add action listeners using lambda expressions
+
+        // Register button listeners
         view.addPlayListener(e -> playButtonAction());
         view.addLeaderboardListener(e -> leaderboardButtonAction());
         view.addLogoutListener(e -> logoutButtonAction());
 
-        // Set up GUI frame for HomeView
-        homeFrame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE); // override default close
+        // Admin-only buttons
+        view.addPlayerSettingsListener(e -> playerSettingsAction());
+        view.addGameSettingsListener(e -> gameSettingsAction());
+
+        // Check role from server
+        try {
+            String role = model.getStub().getUserRole(username);
+            if ("admin".equalsIgnoreCase(role)) {
+                view.setAdminButtonsVisible(true);
+            }
+        } catch (Exception ex) {
+            view.showMessage("Failed to fetch user role.");
+        }
+
+        // Finalize and show frame
+        homeFrame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         homeFrame.setContentPane(view);
         homeFrame.pack();
-        homeFrame.setLocationRelativeTo(null);
 
-        // Add window listener to handle manual close
         homeFrame.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
@@ -49,12 +62,13 @@ public class HomeController {
         homeFrame.setVisible(true);
     }
 
+
     // Action for Play button
     private void playButtonAction() {
         //dispose current frame
         SwingUtilities.getWindowAncestor(view).dispose();
         //pass stub and username to lobby
-        LobbyController lobbyController = new LobbyController(model.getStub(), username); // Pass the stub to HomeController
+        LobbyController lobbyController = new LobbyController(model.getStub(), username, homeFrame.getLocation()); // Pass the stub to HomeController
         lobbyController.startLobbyView(); // Start the HomeView with HomeController
     }
 
@@ -63,7 +77,7 @@ public class HomeController {
         //dispose current frame
         SwingUtilities.getWindowAncestor(view).dispose();
         //pass stub and username to leaderboard
-        LeaderboardController leaderboardController = new LeaderboardController(model.getStub(), username); // Pass the stub to HomeController
+        LeaderboardController leaderboardController = new LeaderboardController(model.getStub(), username, homeFrame.getLocation()); // Pass the stub to HomeController
         leaderboardController.startLeaderboardView(); // Start the HomeView with HomeController
     }
 
@@ -79,7 +93,17 @@ public class HomeController {
         SwingUtilities.getWindowAncestor(view).dispose();
 
         // Re-launch login screen via LoginController (not just the view!)
-        new LoginController(model.getStub());
+        new LoginController(model.getStub(), homeFrame.getLocation());
+    }
+
+    private void playerSettingsAction() {
+        // Close Home window
+        SwingUtilities.getWindowAncestor(view).dispose();
+        new PlayerSettingsController(model.getStub(), username, homeFrame.getLocation());
+    }
+
+    private void gameSettingsAction() {
+        view.showMessage("Game Settings clicked (not implemented yet).");
     }
 
 }
