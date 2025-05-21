@@ -6,7 +6,7 @@ import org.omg.PortableServer.POA;
  * Generated from IDL interface "WhatsTheWordInterface".
  *
  * @author JacORB IDL compiler V 3.9
- * @version generated at 05 14, 25 12:08:57 AM
+ * @version generated at 05 21, 25 11:19:53 AM
  */
 
 public class WhatsTheWordInterfacePOATie
@@ -62,9 +62,34 @@ _delegate.submitGuess(username,letter);
 		return _delegate.joinLobby(username);
 	}
 
+	public WhatsTheWord.UserInformation[] fetchAllUsers()
+	{
+		return _delegate.fetchAllUsers();
+	}
+
+	public boolean deleteUser(java.lang.String username)
+	{
+		return _delegate.deleteUser(username);
+	}
+
 	public WhatsTheWord.LobbyData checkLobbyStatus(java.lang.String username)
 	{
 		return _delegate.checkLobbyStatus(username);
+	}
+
+	public boolean createUser(java.lang.String username, java.lang.String password, java.lang.String role)
+	{
+		return _delegate.createUser(username,password,role);
+	}
+
+	public java.lang.String getUserRole(java.lang.String username)
+	{
+		return _delegate.getUserRole(username);
+	}
+
+	public boolean updateUser(java.lang.String oldUsername, java.lang.String username, java.lang.String password, java.lang.String role)
+	{
+		return _delegate.updateUser(oldUsername,username,password,role);
 	}
 
 	public WhatsTheWord.GameData fetchGameData(java.lang.String username)

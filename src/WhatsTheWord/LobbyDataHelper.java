@@ -5,7 +5,7 @@ package WhatsTheWord;
  * Generated from IDL struct "LobbyData".
  *
  * @author JacORB IDL compiler V 3.9
- * @version generated at 05 14, 25 12:08:57 AM
+ * @version generated at 05 21, 25 11:19:53 AM
  */
 
 public abstract class LobbyDataHelper
@@ -89,8 +89,8 @@ public abstract class LobbyDataHelper
 		out.write_long(s.playersInLobby.length);
 		for (int i=0; i<s.playersInLobby.length;i++)
 		{
-			java.lang.String tmpResult2 = s.playersInLobby[i];
-out.write_string( tmpResult2 );
+			java.lang.String tmpResult6 = s.playersInLobby[i];
+out.write_string( tmpResult6 );
 		}
 
 	}

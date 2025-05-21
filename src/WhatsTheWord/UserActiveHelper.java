@@ -5,7 +5,7 @@ package WhatsTheWord;
  * Generated from IDL exception "UserActive".
  *
  * @author JacORB IDL compiler V 3.9
- * @version generated at 05 14, 25 12:08:57 AM
+ * @version generated at 05 21, 25 11:19:53 AM
  */
 
 public abstract class UserActiveHelper
@@ -68,7 +68,7 @@ public abstract class UserActiveHelper
 	public static void write (final org.omg.CORBA.portable.OutputStream out, final WhatsTheWord.UserActive s)
 	{
 		out.write_string(id());
-		java.lang.String tmpResult9 = s.message;
-out.write_string( tmpResult9 );
+		java.lang.String tmpResult13 = s.message;
+out.write_string( tmpResult13 );
 	}
 }

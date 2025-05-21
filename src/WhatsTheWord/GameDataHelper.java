@@ -5,7 +5,7 @@ package WhatsTheWord;
  * Generated from IDL struct "GameData".
  *
  * @author JacORB IDL compiler V 3.9
- * @version generated at 05 14, 25 12:08:57 AM
+ * @version generated at 05 21, 25 11:19:53 AM
  */
 
 public abstract class GameDataHelper
@@ -69,16 +69,16 @@ public abstract class GameDataHelper
 	}
 	public static void write (final org.omg.CORBA.portable.OutputStream out, final WhatsTheWord.GameData s)
 	{
-		java.lang.String tmpResult3 = s.currentWord;
-out.write_string( tmpResult3 );
-		java.lang.String tmpResult4 = s.guessedLetters;
-out.write_string( tmpResult4 );
-		out.write_long(s.remainingTime);
-		java.lang.String tmpResult5 = s.currentPhase;
-out.write_string( tmpResult5 );
-		java.lang.String tmpResult6 = s.winnerUsername;
-out.write_string( tmpResult6 );
-		java.lang.String tmpResult7 = s.finalWinnerUsername;
+		java.lang.String tmpResult7 = s.currentWord;
 out.write_string( tmpResult7 );
+		java.lang.String tmpResult8 = s.guessedLetters;
+out.write_string( tmpResult8 );
+		out.write_long(s.remainingTime);
+		java.lang.String tmpResult9 = s.currentPhase;
+out.write_string( tmpResult9 );
+		java.lang.String tmpResult10 = s.winnerUsername;
+out.write_string( tmpResult10 );
+		java.lang.String tmpResult11 = s.finalWinnerUsername;
+out.write_string( tmpResult11 );
 	}
 }

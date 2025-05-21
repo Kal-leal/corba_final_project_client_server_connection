@@ -4,7 +4,7 @@ package WhatsTheWord;
  * Generated from IDL exception "InvalidCredentials".
  *
  * @author JacORB IDL compiler V 3.9
- * @version generated at 05 14, 25 12:08:57 AM
+ * @version generated at 05 21, 25 11:19:53 AM
  */
 
 public final class InvalidCredentials

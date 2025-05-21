@@ -1,6 +1,6 @@
 module WhatsTheWord {
 
-    //For leaderboard data
+    // For Leaderboard data
     struct PlayerEntry {
         string username;
         long games_played;
@@ -9,14 +9,22 @@ module WhatsTheWord {
         string last_played; // e.g., "2025-04-22 15:30:00"
     };
 
-    //for lobby data
+    // For Users CRUD
+    struct UserInformation {
+        string username;
+        string password;
+        string role;
+        string status;
+    };
+
+    // for Lobby data
     struct LobbyData {
         boolean matchReady;
         long timeLeft;
         sequence<string> playersInLobby;
     };
 
-    //for game data
+    // For Game data
     struct GameData {
         string currentWord;
         string guessedLetters;
@@ -27,32 +35,39 @@ module WhatsTheWord {
     };
 
     typedef sequence<PlayerEntry> PlayerList; // this is the array of PlayerEntry
+    typedef sequence<UserInformation> UserList; // this is the array of user information
 
-    //Exception when logging in
+    // Exception when logging in
     exception InvalidCredentials {
         string message;
     };
-    //Exception when user active
+    // Exception when user active
     exception UserActive {
         string message;
     };
 
     interface WhatsTheWordInterface {
 
-        //Login and logout and registration
+        // Login and logout and registration
         void login(in string username, in string password) raises (InvalidCredentials, UserActive);
         void logout(in string username);
         string register(in string username, in string password);
 
-        //Leaderboard
+        // Admin functions
+        string getUserRole(in string username);
+        boolean createUser(in string username, in string password, in string role);
+        boolean updateUser(in string oldUsername, in string username, in string password, in string role);
+        boolean deleteUser(in string username);
+        UserList fetchAllUsers();
+        // Leaderboard
         PlayerList getTopPlayers(); // return the array of PlayerEntry
 
-        //Lobby
+        // Lobby
         boolean joinLobby(in string username);
         LobbyData checkLobbyStatus(in string username);
         void leaveLobby(in string username);
 
-        //Game
+        // Game
         GameData fetchGameData(in string username);
         void submitGuess(in string username, in string letter);
     };

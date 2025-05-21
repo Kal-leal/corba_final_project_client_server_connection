@@ -5,7 +5,7 @@ package WhatsTheWord;
  * Generated from IDL interface "WhatsTheWordInterface".
  *
  * @author JacORB IDL compiler V 3.9
- * @version generated at 05 14, 25 12:08:57 AM
+ * @version generated at 05 21, 25 11:19:53 AM
  */
 
 public interface WhatsTheWordInterfaceOperations
@@ -15,6 +15,11 @@ public interface WhatsTheWordInterfaceOperations
 	void login(java.lang.String username, java.lang.String password) throws WhatsTheWord.InvalidCredentials,WhatsTheWord.UserActive;
 	void logout(java.lang.String username);
 	java.lang.String register(java.lang.String username, java.lang.String password);
+	java.lang.String getUserRole(java.lang.String username);
+	boolean createUser(java.lang.String username, java.lang.String password, java.lang.String role);
+	boolean updateUser(java.lang.String oldUsername, java.lang.String username, java.lang.String password, java.lang.String role);
+	boolean deleteUser(java.lang.String username);
+	WhatsTheWord.UserInformation[] fetchAllUsers();
 	WhatsTheWord.PlayerEntry[] getTopPlayers();
 	boolean joinLobby(java.lang.String username);
 	WhatsTheWord.LobbyData checkLobbyStatus(java.lang.String username);
