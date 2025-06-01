@@ -1,4 +1,5 @@
 package client.controller;
+
 import client.model.GameModel;
 import client.view.GameView;
 import client.view.ScoreView;

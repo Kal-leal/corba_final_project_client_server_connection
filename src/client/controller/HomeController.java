@@ -1,8 +1,8 @@
 package client.controller;
 
-import Client_Java.view.HomeView;
-import Client_Java.model.HomeModel;
-import Client_Java.view.LoginView;
+import client.view.HomeView;
+import client.model.HomeModel;
+import client.view.LoginView;
 import WhatsTheWord.WhatsTheWordInterface;
 
 import javax.swing.*;
@@ -103,7 +103,8 @@ public class HomeController {
     }
 
     private void gameSettingsAction() {
-        view.showMessage("Game Settings clicked (not implemented yet).");
+        SwingUtilities.getWindowAncestor(view).dispose();
+        new GameSettingsController(model.getStub(), username, homeFrame.getLocation());
     }
 
 }
