@@ -5,7 +5,7 @@ package WhatsTheWord;
  * Generated from IDL interface "WhatsTheWordInterface".
  *
  * @author JacORB IDL compiler V 3.9
- * @version generated at 05 21, 25 11:19:53 AM
+ * @version generated at 06 2, 25 12:56:46 AM
  */
 
 public abstract class WhatsTheWordInterfacePOA
@@ -18,17 +18,19 @@ public abstract class WhatsTheWordInterfacePOA
 		m_opsHash.put ( "submitGuess", Integer.valueOf(0));
 		m_opsHash.put ( "joinLobby", Integer.valueOf(1));
 		m_opsHash.put ( "fetchAllUsers", Integer.valueOf(2));
-		m_opsHash.put ( "deleteUser", Integer.valueOf(3));
-		m_opsHash.put ( "checkLobbyStatus", Integer.valueOf(4));
-		m_opsHash.put ( "createUser", Integer.valueOf(5));
-		m_opsHash.put ( "getUserRole", Integer.valueOf(6));
-		m_opsHash.put ( "updateUser", Integer.valueOf(7));
-		m_opsHash.put ( "fetchGameData", Integer.valueOf(8));
-		m_opsHash.put ( "logout", Integer.valueOf(9));
-		m_opsHash.put ( "register", Integer.valueOf(10));
-		m_opsHash.put ( "login", Integer.valueOf(11));
-		m_opsHash.put ( "leaveLobby", Integer.valueOf(12));
-		m_opsHash.put ( "getTopPlayers", Integer.valueOf(13));
+		m_opsHash.put ( "getGameDurations", Integer.valueOf(3));
+		m_opsHash.put ( "deleteUser", Integer.valueOf(4));
+		m_opsHash.put ( "checkLobbyStatus", Integer.valueOf(5));
+		m_opsHash.put ( "createUser", Integer.valueOf(6));
+		m_opsHash.put ( "updateGameSettings", Integer.valueOf(7));
+		m_opsHash.put ( "getUserRole", Integer.valueOf(8));
+		m_opsHash.put ( "updateUser", Integer.valueOf(9));
+		m_opsHash.put ( "fetchGameData", Integer.valueOf(10));
+		m_opsHash.put ( "logout", Integer.valueOf(11));
+		m_opsHash.put ( "register", Integer.valueOf(12));
+		m_opsHash.put ( "login", Integer.valueOf(13));
+		m_opsHash.put ( "leaveLobby", Integer.valueOf(14));
+		m_opsHash.put ( "getTopPlayers", Integer.valueOf(15));
 	}
 	private String[] ids = {"IDL:WhatsTheWord/WhatsTheWordInterface:1.0"};
 	public WhatsTheWord.WhatsTheWordInterface _this()
@@ -75,21 +77,27 @@ public abstract class WhatsTheWordInterfacePOA
 				WhatsTheWord.UserListHelper.write(_out,fetchAllUsers());
 				break;
 			}
-			case 3: // deleteUser
+			case 3: // getGameDurations
+			{
+				_out = handler.createReply();
+				WhatsTheWord.IntArrayHelper.write(_out,getGameDurations());
+				break;
+			}
+			case 4: // deleteUser
 			{
 				java.lang.String _arg0=_input.read_string();
 				_out = handler.createReply();
 				_out.write_boolean(deleteUser(_arg0));
 				break;
 			}
-			case 4: // checkLobbyStatus
+			case 5: // checkLobbyStatus
 			{
 				java.lang.String _arg0=_input.read_string();
 				_out = handler.createReply();
 				WhatsTheWord.LobbyDataHelper.write(_out,checkLobbyStatus(_arg0));
 				break;
 			}
-			case 5: // createUser
+			case 6: // createUser
 			{
 				java.lang.String _arg0=_input.read_string();
 				java.lang.String _arg1=_input.read_string();
@@ -98,15 +106,23 @@ public abstract class WhatsTheWordInterfacePOA
 				_out.write_boolean(createUser(_arg0,_arg1,_arg2));
 				break;
 			}
-			case 6: // getUserRole
+			case 7: // updateGameSettings
+			{
+				int _arg0=_input.read_long();
+				int _arg1=_input.read_long();
+				_out = handler.createReply();
+				_out.write_boolean(updateGameSettings(_arg0,_arg1));
+				break;
+			}
+			case 8: // getUserRole
 			{
 				java.lang.String _arg0=_input.read_string();
 				_out = handler.createReply();
-				java.lang.String tmpResult34 = getUserRole(_arg0);
-_out.write_string( tmpResult34 );
+				java.lang.String tmpResult0 = getUserRole(_arg0);
+_out.write_string( tmpResult0 );
 				break;
 			}
-			case 7: // updateUser
+			case 9: // updateUser
 			{
 				java.lang.String _arg0=_input.read_string();
 				java.lang.String _arg1=_input.read_string();
@@ -116,30 +132,30 @@ _out.write_string( tmpResult34 );
 				_out.write_boolean(updateUser(_arg0,_arg1,_arg2,_arg3));
 				break;
 			}
-			case 8: // fetchGameData
+			case 10: // fetchGameData
 			{
 				java.lang.String _arg0=_input.read_string();
 				_out = handler.createReply();
 				WhatsTheWord.GameDataHelper.write(_out,fetchGameData(_arg0));
 				break;
 			}
-			case 9: // logout
+			case 11: // logout
 			{
 				java.lang.String _arg0=_input.read_string();
 				_out = handler.createReply();
 				logout(_arg0);
 				break;
 			}
-			case 10: // register
+			case 12: // register
 			{
 				java.lang.String _arg0=_input.read_string();
 				java.lang.String _arg1=_input.read_string();
 				_out = handler.createReply();
-				java.lang.String tmpResult35 = register(_arg0,_arg1);
-_out.write_string( tmpResult35 );
+				java.lang.String tmpResult1 = register(_arg0,_arg1);
+_out.write_string( tmpResult1 );
 				break;
 			}
-			case 11: // login
+			case 13: // login
 			{
 			try
 			{
@@ -160,14 +176,14 @@ _out.write_string( tmpResult35 );
 			}
 				break;
 			}
-			case 12: // leaveLobby
+			case 14: // leaveLobby
 			{
 				java.lang.String _arg0=_input.read_string();
 				_out = handler.createReply();
 				leaveLobby(_arg0);
 				break;
 			}
-			case 13: // getTopPlayers
+			case 15: // getTopPlayers
 			{
 				_out = handler.createReply();
 				WhatsTheWord.PlayerListHelper.write(_out,getTopPlayers());

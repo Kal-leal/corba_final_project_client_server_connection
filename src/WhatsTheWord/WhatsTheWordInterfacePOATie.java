@@ -6,7 +6,7 @@ import org.omg.PortableServer.POA;
  * Generated from IDL interface "WhatsTheWordInterface".
  *
  * @author JacORB IDL compiler V 3.9
- * @version generated at 05 21, 25 11:19:53 AM
+ * @version generated at 06 2, 25 12:56:46 AM
  */
 
 public class WhatsTheWordInterfacePOATie
@@ -67,6 +67,11 @@ _delegate.submitGuess(username,letter);
 		return _delegate.fetchAllUsers();
 	}
 
+	public int[] getGameDurations()
+	{
+		return _delegate.getGameDurations();
+	}
+
 	public boolean deleteUser(java.lang.String username)
 	{
 		return _delegate.deleteUser(username);
@@ -80,6 +85,11 @@ _delegate.submitGuess(username,letter);
 	public boolean createUser(java.lang.String username, java.lang.String password, java.lang.String role)
 	{
 		return _delegate.createUser(username,password,role);
+	}
+
+	public boolean updateGameSettings(int lobbyWaitDuration, int roundDuration)
+	{
+		return _delegate.updateGameSettings(lobbyWaitDuration,roundDuration);
 	}
 
 	public java.lang.String getUserRole(java.lang.String username)

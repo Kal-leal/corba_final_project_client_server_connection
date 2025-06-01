@@ -36,7 +36,7 @@ module WhatsTheWord {
 
     typedef sequence<PlayerEntry> PlayerList; // this is the array of PlayerEntry
     typedef sequence<UserInformation> UserList; // this is the array of user information
-
+    typedef sequence<long> IntArray;
     // Exception when logging in
     exception InvalidCredentials {
         string message;
@@ -53,12 +53,17 @@ module WhatsTheWord {
         void logout(in string username);
         string register(in string username, in string password);
 
-        // Admin functions
+        // Admin functions - PLAYER settings
         string getUserRole(in string username);
         boolean createUser(in string username, in string password, in string role);
         boolean updateUser(in string oldUsername, in string username, in string password, in string role);
         boolean deleteUser(in string username);
         UserList fetchAllUsers();
+
+        // Admin functions - GAME settings
+        boolean updateGameSettings(in long lobbyWaitDuration, in long roundDuration);
+        IntArray getGameDurations();
+
         // Leaderboard
         PlayerList getTopPlayers(); // return the array of PlayerEntry
 
