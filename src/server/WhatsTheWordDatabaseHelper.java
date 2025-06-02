@@ -2,6 +2,7 @@ package server;
 
 import WhatsTheWord.PlayerEntry;
 import WhatsTheWord.UserActive;
+import WhatsTheWord.UserInformation;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -192,6 +193,107 @@ public class WhatsTheWordDatabaseHelper {
             }
         } catch (SQLException e) {
             e.printStackTrace(); // or proper logging
+        }
+    }
+
+    public String getUserRole(String username) {
+        try (
+            Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+            PreparedStatement getUserRole = conn.prepareStatement(
+                    "SELECT role FROM users WHERE username = ?")
+        ) {
+            getUserRole.setString(1, username);
+            ResultSet rs = getUserRole.executeQuery();
+            if (rs.next()) {
+                String userId = rs.getString("role");
+                rs.close();
+                return userId;
+            } else {
+                System.out.println("Username not found: " + username);
+                return null;
+            }
+        } catch (SQLException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    public UserInformation[] fetchAllUsers() {
+        List<UserInformation> users = new ArrayList<>();
+
+        try (
+                Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+                PreparedStatement stmt = conn.prepareStatement(
+                        "SELECT username, password, role, status FROM users"
+                );
+                ResultSet rs = stmt.executeQuery()
+        ) {
+            while (rs.next()) { // get all rows + join the user_id to the username from users table
+                UserInformation u = new UserInformation();
+                u.username = rs.getString("username");
+                u.password = rs.getString("password");
+                u.role = rs.getString("role");
+                u.status = rs.getString("status");
+                users.add(u);
+            }
+        } catch (SQLException e) {
+            System.err.println("SERVER ERROR: Failed to fetch leaderboard.");
+            e.printStackTrace();
+        }
+        return users.toArray(new UserInformation[0]);
+    }
+
+    public boolean createUser(String username, String password, String role) {
+        String sql = "INSERT INTO users (username, password, role, status) VALUES (?, ?, ?, 'offline')";
+
+        try (
+                Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+                PreparedStatement stmt = conn.prepareStatement(sql)
+        ) {
+            stmt.setString(1, username);
+            stmt.setString(2, password);
+            stmt.setString(3, role);
+            int rowsInserted = stmt.executeUpdate();
+            return rowsInserted > 0;
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+            return false;
+        }
+    }
+
+    public boolean updateUser(String oldUsername, String newUsername, String newPassword, String newRole) {
+        String sql = "UPDATE users SET username = ?, password = ?, role = ? WHERE username = ?";
+
+        try (
+                Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+                PreparedStatement stmt = conn.prepareStatement(sql)
+        ) {
+            stmt.setString(1, newUsername);
+            stmt.setString(2, newPassword);
+            stmt.setString(3, newRole);
+            stmt.setString(4, oldUsername);
+            int rowsUpdated = stmt.executeUpdate();
+            return rowsUpdated > 0;
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+            return false;
+        }
+    }
+
+
+
+    public boolean deleteUser(String username) {
+        String sql = "DELETE FROM users WHERE username = ?";
+
+        try (
+                Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+                PreparedStatement stmt = conn.prepareStatement(sql)
+        ) {
+            stmt.setString(1, username);
+            int rowsDeleted = stmt.executeUpdate();
+            return rowsDeleted > 0;
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+            return false;
         }
     }
 
