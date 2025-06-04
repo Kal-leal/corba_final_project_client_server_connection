@@ -1,5 +1,6 @@
 package client.controller;
 
+import client.model.PlayerSettingsModel;
 import client.view.PlayerSettingsView;
 import WhatsTheWord.UserInformation;
 import WhatsTheWord.WhatsTheWordInterface;

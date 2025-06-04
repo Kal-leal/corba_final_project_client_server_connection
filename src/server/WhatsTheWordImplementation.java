@@ -9,12 +9,25 @@ import java.sql.*;
 import java.util.*;
 import java.util.logging.*;
 
+/**
+ * This class implements the game server logic for "What's The Word"
+ * It handles user authentication, matchmaking, game initialization,
+ * retrieval of data, and user account management through the WhatsTheWordDatabase
+ */
 public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
     private final Set<String> activeUsers = new HashSet<>();
-    private final server.WhatsTheWordDatabaseHelper dbHelper;
+    private final WhatsTheWordDatabaseHelper dbHelper;
     private static final Logger logger = Logger.getLogger(WhatsTheWordImplementation.class.getName());
-    private static final String wordsFilePath = "src/Server_Java/words.txt";
+    private static final String wordsFilePath = "src/resources/words.txt";
     private final List<String> wordList = new ArrayList<>();
+
+    //for lobby and game
+    private int lobbyDuration = 10000; // default 10 seconds
+    //first argument = player, second argument = roomID
+    private final Map<String, String> hashmapOfPlayers = new HashMap<>();
+    //first argument = roomID, second argument = gameinstance
+    private final Map<String, GameInstance> activeGames = new HashMap<>();
+    private long matchConfirmedTime = -1; // Track when match was confirmed
 
     static {
         LogManager.getLogManager().reset();
@@ -74,6 +87,46 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
     }
 
     @Override
+    public String getUserRole(String username) {
+        return dbHelper.getUserRole(username);
+    }
+
+    @Override
+    public boolean createUser(String username, String password, String role) {
+        return dbHelper.createUser(username, password, role);
+    }
+
+    @Override
+    public boolean updateUser(String oldUsername, String username, String password, String role) {
+        return dbHelper.updateUser(oldUsername, username, password, role);
+    }
+
+    @Override
+    public boolean deleteUser(String username) {
+        return dbHelper.deleteUser(username);
+    }
+
+    @Override
+    public UserInformation[] fetchAllUsers() {
+        return dbHelper.fetchAllUsers();
+    }
+
+    @Override
+    public boolean updateGameSettings(int lobbyWaitDuration, int roundDuration) {
+        lobbyDuration = lobbyWaitDuration * 1000; // Convert from seconds to miliseconds
+        GameInstance.setRoundDuration(roundDuration);
+        return true;
+    }
+
+    @Override
+    public int[] getGameDurations() {
+        int[] gameDurations = new int[2];
+        gameDurations[0] = lobbyDuration / 1000; // Convert from milliseconds to seconds
+        gameDurations[1] = GameInstance.getRoundDuration();
+        return gameDurations;
+    }
+
+    @Override
     public PlayerEntry[] getTopPlayers() {
         return dbHelper.getTopPlayers();
     }
@@ -101,20 +154,14 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
         return true;
     }
 
-    //first argument = player, second argument = roomID
-    private final Map<String, String> hashmapOfPlayers = new HashMap<>();
-    //first argument = roomID, second argument = gameinstance
-    private final Map<String, GameInstance> activeGames = new HashMap<>();
-    private final Map<String, Set<String>> guessedLettersMap = new HashMap<>();
 
-    private long matchConfirmedTime = -1; // Track when match was confirmed
     @Override
     public LobbyData checkLobbyStatus(String username) {
         long now = System.currentTimeMillis();
 
         synchronized (lobbyQueue) {
             // Cleanup old entries
-            lobbyQueue.removeIf(entry -> now - entry.timestamp > 10000);
+            lobbyQueue.removeIf(entry -> now - entry.timestamp > lobbyDuration);
 
             // Reset timer if lobby is empty
             if (lobbyQueue.isEmpty()) {
@@ -128,7 +175,7 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
             }
 
             long timeElapsed = (lobbyStartTime == -1) ? 0 : now - lobbyStartTime;
-            long secondsRemaining = Math.max(0, (10000 - timeElapsed) / 1000);
+            long secondsRemaining = Math.max(0, (lobbyDuration - timeElapsed) / 1000);
 
             boolean matchReady = false;
 
