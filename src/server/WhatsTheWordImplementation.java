@@ -38,7 +38,7 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
     }
 
     public WhatsTheWordImplementation() {
-        //create db helper
+        //create database helper
         dbHelper = new WhatsTheWordDatabaseHelper();
         //on initialization, set all users to offline
         dbHelper.setAllUsersOffline();
