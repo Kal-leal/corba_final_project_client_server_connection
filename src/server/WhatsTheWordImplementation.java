@@ -64,41 +64,93 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
             throw new UserActive("User is already logged in.");
         }
 
+          try {
+            if (!dbHelper.validateUserFromDB(username, password)) {
         if (!dbHelper.validateUserFromDB(username, password)) {
+                logger.warning("Login failed: Invalid credentials for user " + username);
             logger.warning("Login failed: Invalid credentials for " + username);
+                throw new InvalidCredentials("Invalid username or password.");
             throw new InvalidCredentials("Invalid username or password.");
+            }
         }
-
+            dbHelper.updateUserStatus(username, "online");
         dbHelper.updateUserStatus(username, "online");
+            activeUsers.add(username);
         activeUsers.add(username);
+            logger.info("User " + username + " logged in successfully.");
         logger.info(username + " logged in successfully.");
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Exception during login for user " + username, e);
+            throw new RuntimeException("Error during login.", e); // Rethrow as a runtime exception or handle appropriately
+        }
     }
 
     @Override
     public void logout(String username) {
+           try {
+            leaveLobby(username);
+            removePlayer(username);
+            activeUsers.remove(username);
         activeUsers.remove(username);
+            dbHelper.updateUserStatus(username, "offline");
         dbHelper.updateUserStatus(username, "offline");
+            logger.info("User " + username + " logged out.");
         logger.info(username + " logged out.");
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Exception during logout for user " + username, e);
+        }
     }
 
     @Override
     public String register(String username, String password) {
+            try {
+            String result = dbHelper.registerNewUser(username, password);
         return dbHelper.registerNewUser(username, password);
+            logger.info("User " + username + " registered with result: " + result);
+            return result;
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Exception during registration for user " + username, e);
+            return "Registration failed due to an error."; // Or a more informative error message
+        }
     }
 
     @Override
     public String getUserRole(String username) {
+           try {
+            String role = dbHelper.getUserRole(username);
         return dbHelper.getUserRole(username);
+            logger.info("Fetched role " + role + " for user " + username);
+            return role;
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Exception while fetching role for user " + username, e);
+            return null; // Or a default role, or throw an exception
+        }
     }
 
     @Override
     public boolean createUser(String username, String password, String role) {
+        try {
+            boolean success = dbHelper.createUser(username, password, role);
         return dbHelper.createUser(username, password, role);
+            logger.info("Created user " + username + " with role " + role + ": " + success);
+            return success;
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Exception while creating user " + username, e);
+            return false;
+        }
     }
 
     @Override
     public boolean updateUser(String oldUsername, String username, String password, String role) {
+          try {
+            boolean success = dbHelper.updateUser(oldUsername, username, password, role);
         return dbHelper.updateUser(oldUsername, username, password, role);
+            logger.info("Updated user from " + oldUsername + " to " + username + " with role " + role + ": " + success);
+            return success;
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Exception while updating user from " + oldUsername + " to " + username, e);
+            return false;
+        }
     }
 
     @Override
