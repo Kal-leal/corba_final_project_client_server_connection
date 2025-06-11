@@ -37,8 +37,8 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
         logger.setLevel(Level.ALL);
     }
 
-    public WhatsTheWordImplementation() {
-        //create database helper
+  public WhatsTheWordImplementation() {
+        //create db helper
         dbHelper = new WhatsTheWordDatabaseHelper();
         //on initialization, set all users to offline
         dbHelper.setAllUsersOffline();
@@ -48,64 +48,58 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
             while ((line = reader.readLine()) != null) {
                 wordList.add(line.trim().toLowerCase());
             }
-            logger.info("Loaded " + wordList.size() + " words into memory.");
+            logger.info("Loaded " + wordList.size() + " words into memory."); // Use parameterized logging
         } catch (IOException e) {
-            logger.severe("Failed to load words from file: " + e.getMessage());
+            logger.log(Level.SEVERE, "Failed to load words from file: " + wordsFilePath, e); // Include file path in log
         }
     }
 
-    @Override
-    public void login(String username, String password) throws InvalidCredentials, UserActive {
-        logger.info("Attempting login for: " + username);
 
-        //check local activeUsers varaible to see if user is already logged in
+      @Override
+    public void login(String username, String password) throws InvalidCredentials, UserActive {
+        logger.info("Attempting login for user: " + username);
+
+        // Check local activeUsers variable to see if the user is already logged in
         if (activeUsers.contains(username)) {
-            logger.warning("Login failed: " + username + " is already logged in.");
+            logger.warning("Login failed: User " + username + " is already logged in.");
             throw new UserActive("User is already logged in.");
         }
 
-          try {
+        try {
             if (!dbHelper.validateUserFromDB(username, password)) {
-        if (!dbHelper.validateUserFromDB(username, password)) {
                 logger.warning("Login failed: Invalid credentials for user " + username);
-            logger.warning("Login failed: Invalid credentials for " + username);
                 throw new InvalidCredentials("Invalid username or password.");
-            throw new InvalidCredentials("Invalid username or password.");
             }
-        }
+
             dbHelper.updateUserStatus(username, "online");
-        dbHelper.updateUserStatus(username, "online");
             activeUsers.add(username);
-        activeUsers.add(username);
             logger.info("User " + username + " logged in successfully.");
-        logger.info(username + " logged in successfully.");
         } catch (Exception e) {
             logger.log(Level.SEVERE, "Exception during login for user " + username, e);
             throw new RuntimeException("Error during login.", e); // Rethrow as a runtime exception or handle appropriately
         }
     }
 
+
     @Override
     public void logout(String username) {
-           try {
+        try {
             leaveLobby(username);
             removePlayer(username);
             activeUsers.remove(username);
-        activeUsers.remove(username);
             dbHelper.updateUserStatus(username, "offline");
-        dbHelper.updateUserStatus(username, "offline");
             logger.info("User " + username + " logged out.");
-        logger.info(username + " logged out.");
         } catch (Exception e) {
             logger.log(Level.SEVERE, "Exception during logout for user " + username, e);
         }
     }
 
-    @Override
+
+
+      @Override
     public String register(String username, String password) {
-            try {
+        try {
             String result = dbHelper.registerNewUser(username, password);
-        return dbHelper.registerNewUser(username, password);
             logger.info("User " + username + " registered with result: " + result);
             return result;
         } catch (Exception e) {
@@ -116,9 +110,8 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
 
     @Override
     public String getUserRole(String username) {
-           try {
+        try {
             String role = dbHelper.getUserRole(username);
-        return dbHelper.getUserRole(username);
             logger.info("Fetched role " + role + " for user " + username);
             return role;
         } catch (Exception e) {
@@ -131,7 +124,6 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
     public boolean createUser(String username, String password, String role) {
         try {
             boolean success = dbHelper.createUser(username, password, role);
-        return dbHelper.createUser(username, password, role);
             logger.info("Created user " + username + " with role " + role + ": " + success);
             return success;
         } catch (Exception e) {
@@ -142,9 +134,8 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
 
     @Override
     public boolean updateUser(String oldUsername, String username, String password, String role) {
-          try {
+        try {
             boolean success = dbHelper.updateUser(oldUsername, username, password, role);
-        return dbHelper.updateUser(oldUsername, username, password, role);
             logger.info("Updated user from " + oldUsername + " to " + username + " with role " + role + ": " + success);
             return success;
         } catch (Exception e) {
@@ -153,34 +144,70 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
         }
     }
 
+
     @Override
     public boolean deleteUser(String username) {
-        return dbHelper.deleteUser(username);
+        try {
+            boolean success = dbHelper.deleteUser(username);
+            logger.info("Deleted user " + username + ": " + success);
+            return success;
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Exception while deleting user " + username, e);
+            return false;
+        }
     }
 
     @Override
     public UserInformation[] fetchAllUsers() {
-        return dbHelper.fetchAllUsers();
+        try {
+            UserInformation[] users = dbHelper.fetchAllUsers();
+            logger.info("Fetched all users. Count: " + users.length);
+            return users;
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Exception while fetching all users", e);
+            return new UserInformation[0]; // Or throw an exception
+        }
     }
 
-    @Override
-    public boolean updateGameSettings(int lobbyWaitDuration, int roundDuration) {
-        lobbyDuration = lobbyWaitDuration * 1000; // Convert from seconds to miliseconds
-        GameInstance.setRoundDuration(roundDuration);
-        return true;
+     @Override
+    public boolean updateGameSettings(int lobbyWaitDuration, int roundDuration, int guessLimit) {
+        try {
+            lobbyDuration = lobbyWaitDuration * 1000; // Convert from seconds to miliseconds
+            GameInstance.setRoundDuration(roundDuration);
+            GameInstance.setGuessLimit(guessLimit);
+            logger.info("Updated game settings: lobbyWaitDuration=" + lobbyWaitDuration + ", roundDuration=" + roundDuration + ", guessLimit=" + guessLimit);
+            return true;
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Exception while updating game settings", e);
+            return false;
+        }
     }
 
-    @Override
+     @Override
     public int[] getGameDurations() {
-        int[] gameDurations = new int[2];
-        gameDurations[0] = lobbyDuration / 1000; // Convert from milliseconds to seconds
-        gameDurations[1] = GameInstance.getRoundDuration();
-        return gameDurations;
+        try {
+            int[] gameDurations = new int[3];
+            gameDurations[0] = lobbyDuration / 1000; // Convert from miliseconds to seconds
+            gameDurations[1] = GameInstance.getRoundDuration();
+            gameDurations[2] = GameInstance.getGuessLimit();
+            logger.info("Fetched game durations: lobbyWaitDuration=" + gameDurations[0] + ", roundDuration=" + gameDurations[1] + ", guessLimit=" + gameDurations[2]);
+            return gameDurations;
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Exception while getting game durations", e);
+            return new int[]{0, 0, 0}; // Or throw an exception
+        }
     }
 
     @Override
     public PlayerEntry[] getTopPlayers() {
-        return dbHelper.getTopPlayers();
+        try {
+            PlayerEntry[] topPlayers = dbHelper.getTopPlayers();
+            logger.info("Fetched top players. Count: " + topPlayers.length);
+            return topPlayers;
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Exception while getting top players", e);
+            return new PlayerEntry[0]; // Or throw an exception
+        }
     }
 
     private final List<LobbyEntry> lobbyQueue = Collections.synchronizedList(new ArrayList<>());
