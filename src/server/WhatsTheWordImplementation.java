@@ -215,37 +215,42 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
 
     @Override
     public synchronized boolean joinLobby(String username) {
-        System.out.println("Adding \"" + username + "\" to the current lobby");
+        logger.info("User " + username + " attempting to join the lobby.");
+        hashmapOfPlayers.remove(username);
 
         // Only start countdown when the first person joins
         if (lobbyQueue.isEmpty()) {
             lobbyStartTime = System.currentTimeMillis();
+            logger.info("Lobby started, first player: " + username);
         }
 
         // Avoid duplicate joins
         for (LobbyEntry entry : lobbyQueue) {
             if (entry.username.equals(username)) {
+                logger.warning("User " + username + " already in lobby, ignoring join request.");
                 return true;
             }
         }
 
         lobbyQueue.add(new LobbyEntry(username, System.currentTimeMillis()));
+        logger.info("User " + username + " added to lobby queue.");
         return true;
     }
 
 
-    @Override
+
+     @Override
     public LobbyData checkLobbyStatus(String username) {
         long now = System.currentTimeMillis();
 
         synchronized (lobbyQueue) {
-            // Cleanup old entries
+            // Cleanup old entries (remove stale players)
             lobbyQueue.removeIf(entry -> now - entry.timestamp > lobbyDuration);
 
-            // Reset timer if lobby is empty
-            if (lobbyQueue.isEmpty()) {
+            // Only reset the lobbyStartTime if no match is in progress or just ended
+            if (lobbyQueue.isEmpty() && matchConfirmedTime == -1) {
                 lobbyStartTime = -1;
-                matchConfirmedTime = -1;
+                logger.info("Lobby reset, no players in queue.");
             }
 
             List<String> players = new ArrayList<>();
@@ -264,14 +269,19 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
                 matchReady = true;
                 matchConfirmedTime = now;
                 createGame(players);
+                logger.info("Match ready, creating game with players: " + players);
             } else if (matchConfirmedTime != -1 && now - matchConfirmedTime < 2000) {
                 // Still within the 2-second grace period
                 matchReady = true;
+                logger.info("Match still in grace period.");
             } else if (matchConfirmedTime != -1 && now - matchConfirmedTime >= 2000) {
-                // Grace period has ended, reset lobby
+                // Grace period has ended, reset lobby cleanly
                 lobbyQueue.clear();
+                hashmapOfPlayers.keySet().removeIf(user -> !activeGames.containsKey(hashmapOfPlayers.get(user)));
+                // This line ensures players only tied to lobby (not active games) are cleaned
                 lobbyStartTime = -1;
                 matchConfirmedTime = -1;
+                logger.info("Grace period ended, resetting lobby.");
             }
 
             LobbyData data = new LobbyData();
@@ -279,6 +289,7 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
             data.timeLeft = (int) secondsRemaining;
             data.playersInLobby = players.toArray(new String[0]);
 
+            logger.info("Lobby status for user " + username + ": matchReady=" + matchReady + ", timeLeft=" + secondsRemaining + ", players=" + players);
             return data;
         }
     }
@@ -290,19 +301,21 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
         game.startTimer();
         activeGames.put(gameId, game);
 
-        //log the game lobby once its made
-        System.out.println("=== Match is starting with players: ===");
+        // Log the game lobby once it's made
+        logger.info("=== Match is starting with players: ===");
         for (String player : players) {
-            System.out.println("- " + player);
+            logger.info("- " + player);
             hashmapOfPlayers.put(player, gameId);
         }
-        System.out.println("Game ID: " + gameId);
-        System.out.println("======================================");
+        logger.info("Game ID: " + gameId);
+        logger.info("======================================");
     }
 
-    @Override
+     @Override
     public void leaveLobby(String username) {
         lobbyQueue.removeIf(entry -> entry.username.equals(username));
+        removePlayer(username);
+        logger.info("User " + username + " left the lobby.");
     }
 
     @Override
@@ -313,6 +326,7 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
         String gameId = hashmapOfPlayers.get(username);
         if (gameId == null) {
             data.currentWord = "No game assigned";
+            logger.warning("No game assigned for user " + username);
             return data;
         }
 
@@ -330,10 +344,12 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
         data.currentPhase = game.getCurrentPhase();
         data.winnerUsername = game.getWinnerUsername(); // Can be "" if no winner
         data.finalWinnerUsername = game.getFinalWinner();
+
+        logger.info("Fetched game data for user " + username + ": currentWord=" + actualWord + ", guessedLetters=" + guessed + ", remainingTime=" + data.remainingTime + ", currentPhase=" + data.currentPhase + ", winnerUsername=" + data.winnerUsername + ", finalWinnerUsername=" + data.finalWinnerUsername);
         return data;
     }
 
-    //STRUCTURE FOR HANDLING LOBBY ENTRIES
+    // STRUCTURE FOR HANDLING LOBBY ENTRIES
     private static class LobbyEntry {
         String username;
         long timestamp;
@@ -344,12 +360,12 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
         }
     }
 
-    @Override
+     @Override
     public synchronized void submitGuess(String username, String letter) {
         // Step 1: Find the game ID of this player
         String gameId = hashmapOfPlayers.get(username);
         if (gameId == null) {
-            logger.warning("Guess submission failed: no game found for " + username);
+            logger.warning("Guess submission failed: no game found for user " + username);
             return;
         }
 
@@ -362,6 +378,28 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
 
         // Step 3: Submit the guess to that GameInstance
         game.submitGuess(username, (letter.toLowerCase()).charAt(0));
+        logger.info("User " + username + " submitted guess " + letter + " in game " + gameId + ".");
     }
 
+    @Override
+    public synchronized void removePlayer(String username) {
+        // Remove from hashmapOfPlayers
+        String gameId = hashmapOfPlayers.get(username);
+        if (gameId != null) {
+            GameInstance game = activeGames.get(gameId);
+            if (game != null) {
+                game.removePlayer(username);
+                if (game.getRemainingPlayersCount() == 0) {
+                    activeGames.remove(gameId);
+                    logger.info("Game " + gameId + " has no more players and was removed.");
+                }
+            }
+            hashmapOfPlayers.remove(username);
+            logger.info("Player " + username + " removed from game " + gameId + ".");
+        }
+
+        // Also remove from lobby queue, just to be safe
+        lobbyQueue.removeIf(entry -> entry.username.equals(username));
+        logger.info("User " + username + " removed from lobby queue.");
+    }
 }
