@@ -10,16 +10,15 @@ import org.omg.PortableServer.POA;
 import org.omg.PortableServer.POAHelper;
 
 import java.util.Properties;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
-/**
- * The servermain class will serve as the initial start of CORBA server
- * Hosting the WhatsWordService that registers clients using CORBA Service
- * to be identify.
- */
 public class ServerMain {
 
     private static final String portNumber = "9999";
     private static final String hostName = "localhost";
+    private static final Logger logger = Logger.getLogger(ServerMain.class.getName());
+
     public static void main(String[] args) {
         try {
             // Initialize the ORB
@@ -47,19 +46,18 @@ public class ServerMain {
             NameComponent[] name = nameContext.to_name("WhatsTheWordService");
             nameContext.rebind(name, stub);
 
-            System.out.println("SERVER: WhatsTheWord CORBA server is ready and waiting on: " + hostName + ":" + portNumber);
+            logger.info("SERVER: WhatsTheWord CORBA server is ready and waiting on: " + hostName + ":" + portNumber);
 
             // Optional shutdown logic (nothing to clean up here, but placeholder if needed)
             Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-                System.out.println("SERVER: Server shutting down...");
+                logger.info("SERVER: Server shutting down...");
                 // Add cleanup logic here if needed
             }));
 
             // Run the ORB
             orb.run();
         } catch (Exception e) {
-            System.err.println("SERVER ERROR: " + e.getMessage());
-            e.printStackTrace(System.out);
+            logger.log(Level.SEVERE, "SERVER ERROR: ", e);
         }
     }
 }
