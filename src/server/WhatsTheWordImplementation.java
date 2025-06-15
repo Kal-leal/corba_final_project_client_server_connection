@@ -18,7 +18,7 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
     private final Set<String> activeUsers = new HashSet<>();
     private final WhatsTheWordDatabaseHelper dbHelper;
     private static final Logger logger = Logger.getLogger(WhatsTheWordImplementation.class.getName());
-    private static final String wordsFilePath = "resources\\words.txt";
+    private static final String wordsFilePath = "src/resources/words.txt";
     private final List<String> wordList = new ArrayList<>();
 
     //for lobby and game
