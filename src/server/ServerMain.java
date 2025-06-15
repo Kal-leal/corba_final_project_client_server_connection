@@ -47,6 +47,7 @@ public class ServerMain {
             nameContext.rebind(name, stub);
 
             logger.info("SERVER: WhatsTheWord CORBA server is ready and waiting on: " + hostName + ":" + portNumber);
+            System.out.println("SERVER: WhatsTheWord CORBA server is ready and waiting on: " + hostName + ":" + portNumber);
 
             // Optional shutdown logic (nothing to clean up here, but placeholder if needed)
             Runtime.getRuntime().addShutdownHook(new Thread(() -> {

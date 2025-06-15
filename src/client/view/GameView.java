@@ -10,52 +10,101 @@ public class GameView extends JPanel {
     private final JLabel timerLabel = new JLabel("Time Left: 30");
     private final JLabel guessedLettersLabel = new JLabel("Guessed Letters: ");
     private final JButton btnBack;
-    private final JTextField guessField = new JTextField(1); // 1-character wide input
-    private final JButton guessButton = new JButton("Guess");
+    private final JTextField guessField = new JTextField(2);
+    private final JButton guessButton;
     private final JLabel wordLengthLabel = new JLabel("Word Length: ");
 
     public GameView() {
-        setLayout(new BorderLayout());
-        setPreferredSize(new Dimension(500, 500));
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        setPreferredSize(new Dimension(400, 500));
+        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        setBackground(new Color(255, 248, 240)); // light cream background
 
-        // Word display at the top
-        currentWordLabel.setFont(new Font("Arial", Font.BOLD, 24));
-        currentWordLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        add(currentWordLabel, BorderLayout.NORTH);
+        Font titleFont = new Font("Montserrat", Font.BOLD, 24);
+        Font normalFont = new Font("Montserrat", Font.PLAIN, 20);
+        Font smallFont = new Font("Montserrat", Font.PLAIN, 16);
 
-        // Center panel for timer and guessed letters
-        JPanel centerPanel = new JPanel();
-        centerPanel.setLayout(new GridLayout(3, 1, 10, 10));
+        currentWordLabel.setFont(titleFont);
+        currentWordLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        currentWordLabel.setForeground(new Color(101, 67, 33)); // dark brown
+        add(currentWordLabel);
 
-        timerLabel.setFont(new Font("Arial", Font.PLAIN, 20));
-        timerLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        centerPanel.add(timerLabel);
+        add(Box.createVerticalStrut(10));
 
-        wordLengthLabel.setFont(new Font("Arial", Font.PLAIN, 16));
-        wordLengthLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        centerPanel.add(wordLengthLabel);
+        timerLabel.setFont(normalFont);
+        timerLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        timerLabel.setForeground(new Color(101, 67, 33));
+        add(timerLabel);
 
-        guessedLettersLabel.setFont(new Font("Arial", Font.PLAIN, 20));
-        guessedLettersLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        centerPanel.add(guessedLettersLabel);
+        add(Box.createVerticalStrut(10));
 
-        // Panel for guess input
+        wordLengthLabel.setFont(smallFont);
+        wordLengthLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        wordLengthLabel.setForeground(new Color(133, 94, 66));
+        add(wordLengthLabel);
+
+        add(Box.createVerticalStrut(10));
+
+        guessedLettersLabel.setFont(normalFont);
+        guessedLettersLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        guessedLettersLabel.setForeground(new Color(101, 67, 33));
+        add(guessedLettersLabel);
+
+        add(Box.createVerticalStrut(20));
+
         JPanel guessPanel = new JPanel();
-        guessPanel.setLayout(new FlowLayout());
-        guessField.setFont(new Font("Arial", Font.PLAIN, 18));
-        guessField.setColumns(2);
-        guessPanel.add(new JLabel("Your Guess: "));
+        guessPanel.setLayout(new BoxLayout(guessPanel, BoxLayout.X_AXIS));
+        guessPanel.setBackground(new Color(255, 248, 240));
+
+        JLabel guessLabel = new JLabel("Your Guess: ");
+        guessLabel.setFont(normalFont);
+        guessLabel.setForeground(new Color(101, 67, 33));
+        guessPanel.add(guessLabel);
+
+        guessField.setFont(normalFont);
         guessPanel.add(guessField);
+
+        guessPanel.add(Box.createHorizontalStrut(10));
+
+        guessButton = createStyledButton("Guess", normalFont);
         guessPanel.add(guessButton);
-        centerPanel.add(guessPanel);
 
-        add(centerPanel, BorderLayout.CENTER);
+        guessPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        add(guessPanel);
 
-        // Back button at the bottom
-        btnBack = new JButton("Back");
-        JPanel bottomPanel = new JPanel();
-        bottomPanel.add(btnBack);
-        add(bottomPanel, BorderLayout.SOUTH);
+        add(Box.createVerticalStrut(20));
+
+        btnBack = createStyledButton("Back", normalFont);
+        btnBack.setAlignmentX(Component.CENTER_ALIGNMENT);
+        add(btnBack);
+
+        // Input restrictions: single letter only
+        guessField.addKeyListener(new java.awt.event.KeyAdapter() {
+            @Override
+            public void keyTyped(java.awt.event.KeyEvent e) {
+                char c = e.getKeyChar();
+                String text = guessField.getText();
+
+                if (!Character.isLetter(c)) {
+                    e.consume();
+                }
+                if (text.length() >= 1) {
+                    e.consume();
+                }
+            }
+        });
+    }
+
+    private JButton createStyledButton(String text, Font font) {
+        JButton button = new JButton(text);
+        button.setAlignmentX(CENTER_ALIGNMENT);
+        button.setMaximumSize(new Dimension(300, 50));
+        button.setFont(font);
+        button.setFocusPainted(false);
+        button.setBackground(new Color(210, 180, 140)); // light brown / tan
+        button.setForeground(Color.WHITE);
+        button.setBorder(BorderFactory.createLineBorder(new Color(101, 67, 33), 2, true)); // dark brown border
+        return button;
     }
 
     public void updateWordLength(int length) {
@@ -83,9 +132,8 @@ public class GameView extends JPanel {
         if (text.length() == 1 && Character.isLetter(text.charAt(0))) {
             return text;
         }
-        return ""; // Invalid input
+        return "";
     }
-
 
     public void clearGuessInput() {
         guessField.setText("");
@@ -96,3 +144,4 @@ public class GameView extends JPanel {
         guessField.addActionListener(listener);
     }
 }
+
