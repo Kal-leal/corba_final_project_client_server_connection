@@ -4,7 +4,6 @@ import WhatsTheWord.UserInformation;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableCellRenderer;
 import java.awt.*;
 import java.awt.event.ActionListener;
 
@@ -18,24 +17,36 @@ public class PlayerSettingsView extends JPanel {
     public PlayerSettingsView() {
         setLayout(new BorderLayout(10, 10));
         setPreferredSize(new Dimension(500, 500));
+        setBackground(new Color(255, 248, 240)); // light cream background
+
         // Top Panel
         JPanel topPanel = new JPanel(new BorderLayout());
+        topPanel.setBackground(new Color(255, 248, 240));
 
         JLabel titleLabel = new JLabel("Admin Settings", JLabel.CENTER);
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 20));
-        titleLabel.setForeground(Color.RED);
+        titleLabel.setFont(new Font("Montserrat", Font.BOLD, 22));
+        titleLabel.setForeground(new Color(101, 67, 33)); // dark coffee brown
         topPanel.add(titleLabel, BorderLayout.NORTH);
 
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        searchPanel.setBackground(new Color(255, 248, 240));
+
         JLabel searchLabel = new JLabel("Search:");
-        searchField = new JTextField(20);
+        searchLabel.setFont(new Font("Montserrat", Font.PLAIN, 16));
+        searchLabel.setForeground(new Color(101, 67, 33));
         searchPanel.add(searchLabel);
+
+        searchField = new JTextField(20);
+        searchField.setFont(new Font("Montserrat", Font.PLAIN, 16));
         searchPanel.add(searchField);
+
         topPanel.add(searchPanel, BorderLayout.WEST);
 
         JPanel addPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        addButton = new JButton("Add User");
+        addPanel.setBackground(new Color(255, 248, 240));
+        addButton = createStyledButton("Add User");
         addPanel.add(addButton);
+
         topPanel.add(addPanel, BorderLayout.EAST);
 
         add(topPanel, BorderLayout.NORTH);
@@ -51,21 +62,39 @@ public class PlayerSettingsView extends JPanel {
 
         userTable = new JTable(tableModel);
         userTable.setRowHeight(30);
+        userTable.setFont(new Font("Montserrat", Font.PLAIN, 14));
+        userTable.setForeground(new Color(101, 67, 33));
+        userTable.setBackground(new Color(255, 248, 240));
+        userTable.getTableHeader().setFont(new Font("Montserrat", Font.BOLD, 14));
+        userTable.getTableHeader().setBackground(new Color(210, 180, 140)); // light brown header
+        userTable.getTableHeader().setForeground(Color.WHITE);
 
         // Set custom column widths
         userTable.getColumnModel().getColumn(0).setPreferredWidth(150); // Username
         userTable.getColumnModel().getColumn(2).setPreferredWidth(50);
         userTable.getColumnModel().getColumn(3).setPreferredWidth(50);
 
-        // Add scroll pane
         JScrollPane scrollPane = new JScrollPane(userTable);
+        scrollPane.getViewport().setBackground(new Color(255, 248, 240));
         add(scrollPane, BorderLayout.CENTER);
 
         // Bottom Panel
         JPanel bottomPanel = new JPanel();
-        backButton = new JButton("Back");
+        bottomPanel.setBackground(new Color(255, 248, 240));
+        backButton = createStyledButton("Back");
         bottomPanel.add(backButton);
         add(bottomPanel, BorderLayout.SOUTH);
+    }
+
+    private JButton createStyledButton(String text) {
+        JButton button = new JButton(text);
+        button.setFont(new Font("Montserrat", Font.PLAIN, 16));
+        button.setFocusPainted(false);
+        button.setBackground(new Color(210, 180, 140)); // light brown
+        button.setForeground(Color.WHITE);
+        button.setBorder(BorderFactory.createLineBorder(new Color(101, 67, 33), 2, true)); // dark brown border
+        button.setPreferredSize(new Dimension(120, 40));
+        return button;
     }
 
     public void updateTable(UserInformation[] users) {

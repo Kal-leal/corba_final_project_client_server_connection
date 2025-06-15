@@ -12,56 +12,64 @@ public class LoginView extends JPanel {
     private final JButton btnBack;
 
     public LoginView() {
-        setLayout(new GridBagLayout());
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setPreferredSize(new Dimension(500, 500));
-        setBorder(BorderFactory.createEmptyBorder(50, 50, 50, 50));
+        setBackground(new Color(255, 248, 240)); // light cream background
+        setBorder(BorderFactory.createEmptyBorder(30, 50, 30, 50));
+
+        Font mainFont = new Font("Montserrat", Font.PLAIN, 18);
+        Font titleFont = new Font("Montserrat", Font.BOLD, 26);
+
+        JLabel titleLabel = new JLabel("Login to What's The Word");
+        titleLabel.setAlignmentX(CENTER_ALIGNMENT);
+        titleLabel.setFont(titleFont);
+        titleLabel.setForeground(new Color(101, 67, 33)); // dark coffee brown
+        titleLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 30, 0));
+        add(titleLabel);
 
         JLabel lblUsername = new JLabel("Username:");
-        JLabel lblPassword = new JLabel("Password:");
+        lblUsername.setFont(mainFont);
+        lblUsername.setAlignmentX(CENTER_ALIGNMENT);
+        add(lblUsername);
 
         txtUsername = new JTextField();
+        txtUsername.setMaximumSize(new Dimension(300, 40));
+        txtUsername.setFont(mainFont);
+        add(txtUsername);
+        add(Box.createVerticalStrut(10));
+
+        JLabel lblPassword = new JLabel("Password:");
+        lblPassword.setFont(mainFont);
+        lblPassword.setAlignmentX(CENTER_ALIGNMENT);
+        add(lblPassword);
+
         txtPassword = new JPasswordField();
-        btnLogin = new JButton("Login");
-        btnFillDemo = new JButton("Fill Demo Credentials");
-        btnBack = new JButton("Back");
+        txtPassword.setMaximumSize(new Dimension(300, 40));
+        txtPassword.setFont(mainFont);
+        add(txtPassword);
+        add(Box.createVerticalStrut(20));
 
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 5, 5, 5);
+        btnLogin = createStyledButton("🔐 Login", mainFont);
+        btnFillDemo = createStyledButton("✏ Fill Demo Credentials", mainFont);
+        btnBack = createStyledButton("↩ Back", mainFont);
 
-        // Row 0: Username Label & Field
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.ipadx = 1;
-        add(lblUsername, gbc);
+        add(btnLogin);
+        add(Box.createVerticalStrut(10));
+        add(btnFillDemo);
+        add(Box.createVerticalStrut(10));
+        add(btnBack);
+    }
 
-        gbc.gridx = 1;
-        gbc.ipadx = 100;
-        add(txtUsername, gbc);
-
-        // Row 1: Password Label & Field
-        gbc.gridx = 0;
-        gbc.gridy = 1;
-        gbc.ipadx = 1;
-        add(lblPassword, gbc);
-
-        gbc.gridx = 1;
-        gbc.ipadx = 100;
-        add(txtPassword, gbc);
-
-        // Row 2: Login Button
-        gbc.gridx = 0;
-        gbc.gridy = 2;
-        gbc.gridwidth = 2;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        add(btnLogin, gbc);
-
-        // Row 3: Fill Demo Button
-        gbc.gridy = 3;
-        add(btnFillDemo, gbc);
-
-        // Row 4: Back Button
-        gbc.gridy = 4;
-        add(btnBack, gbc);
+    private JButton createStyledButton(String text, Font font) {
+        JButton button = new JButton(text);
+        button.setAlignmentX(CENTER_ALIGNMENT);
+        button.setMaximumSize(new Dimension(300, 50));
+        button.setFont(font);
+        button.setFocusPainted(false);
+        button.setBackground(new Color(210, 180, 140)); // light brown / tan
+        button.setForeground(Color.WHITE);
+        button.setBorder(BorderFactory.createLineBorder(new Color(101, 67, 33), 2, true)); // dark brown border
+        return button;
     }
 
     public void addLoginListener(ActionListener listener) {
