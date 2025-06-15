@@ -73,4 +73,3 @@ public class LeaderboardController {
         new LoginController(model.getStub(), leaderboardFrame.getLocation());
     }
 }
-

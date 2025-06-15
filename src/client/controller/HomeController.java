@@ -27,7 +27,8 @@ public class HomeController {
     // Start the HomeView and set up listeners
     public void startHomeView(Point location) {
         homeFrame.setLocation(location);
-
+        // Optional: remove OS window decorations if you want full control
+//        homeFrame.getRootPane().setBorder(BorderFactory.createLineBorder(new Color(101, 67, 33), 4));
         // Register button listeners
         view.addPlayListener(e -> playButtonAction());
         view.addLeaderboardListener(e -> leaderboardButtonAction());

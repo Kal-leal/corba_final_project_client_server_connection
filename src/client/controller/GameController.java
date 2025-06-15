@@ -43,6 +43,11 @@ public class GameController {
         gameFrame.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
+                try {
+                    model.leaveGame(username);  // <-- call leaveGame here
+                } catch (Exception ex) {
+                    System.err.println("Failed to leave game: " + ex.getMessage());
+                }
                 logoutAndExit();
             }
         });
@@ -95,8 +100,13 @@ public class GameController {
                 pollingTimer.stop();
                 String message = "Game over!";
                 if (data.finalWinnerUsername != null && !data.finalWinnerUsername.isEmpty()) {
-                    message += "\nWinner: " + data.finalWinnerUsername;
+                    if(data.finalWinnerUsername.equals("No winner")) {
+                        message += "\nToo many players have left the lobby. \nThe game has ended prematurely";
+                    } else {
+                        message += "\nWinner: " + data.finalWinnerUsername;
+                    }
                 }
+                model.leaveGame(username);
                 JOptionPane.showMessageDialog(gameFrame, message);
                 returnToHomeMenu();
                 break;
@@ -120,8 +130,8 @@ public class GameController {
         return masked.toString();
     }
 
-
     private void returnToHomeMenu() {
+        model.leaveGame(username);
         pollingTimer.stop();
         gameFrame.dispose();
         new HomeController(model.getStub(), username, gameFrame.getLocation());

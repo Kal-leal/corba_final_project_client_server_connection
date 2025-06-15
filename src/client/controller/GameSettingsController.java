@@ -25,6 +25,7 @@ public class GameSettingsController {
         int[] durations = model.getGameDurations();
         view.setLobbyTime(String.valueOf(durations[0]));
         view.setRoundTime(String.valueOf(durations[1]));
+        view.setGuessLimit(String.valueOf(durations[2]));
         view.addSaveListener(e -> handleSave());
         view.addBackListener(e -> returnToHome());
 
@@ -38,8 +39,8 @@ public class GameSettingsController {
         try {
             int lobbyTime = Integer.parseInt(view.getLobbyTime());
             int roundTime = Integer.parseInt(view.getRoundTime());
-
-            boolean success = model.updateGameSettings(lobbyTime, roundTime);
+            int guessLimit = Integer.parseInt(view.getGuessLimit());
+            boolean success = model.updateGameSettings(lobbyTime, roundTime, guessLimit);
             if (success) {
                 JOptionPane.showMessageDialog(view, "Settings updated successfully.");
             } else {
@@ -52,6 +53,6 @@ public class GameSettingsController {
 
     private void returnToHome() {
         settingsFrame.dispose();
-        new client.controller.HomeController(model.getStub(), username, settingsFrame.getLocation());
+        new HomeController(model.getStub(), username, settingsFrame.getLocation());
     }
 }

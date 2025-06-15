@@ -37,4 +37,13 @@ public class GameModel {
     public void submitGuess(String username, String guess) {
         stub.submitGuess(username, guess);
     }
+
+    public void leaveGame(String username) {
+        try {
+            stub.removePlayer(username);
+            System.out.println("Logged out: " + username);
+        } catch (Exception ex) {
+            System.err.println("Error during logout: " + ex.getMessage());
+        }
+    }
 }
