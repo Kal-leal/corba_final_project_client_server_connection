@@ -18,7 +18,7 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
     private final Set<String> activeUsers = new HashSet<>();
     private final WhatsTheWordDatabaseHelper dbHelper;
     private static final Logger logger = Logger.getLogger(WhatsTheWordImplementation.class.getName());
-    private static final String wordsFilePath = "src/resources/words.txt";
+    private static final String wordsFilePath = "resources\\words.txt";
     private final List<String> wordList = new ArrayList<>();
 
     //for lobby and game
@@ -37,7 +37,7 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
         logger.setLevel(Level.ALL);
     }
 
-  public WhatsTheWordImplementation() {
+    public WhatsTheWordImplementation() {
         //create db helper
         dbHelper = new WhatsTheWordDatabaseHelper();
         //on initialization, set all users to offline
@@ -55,7 +55,7 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
     }
 
 
-      @Override
+    @Override
     public void login(String username, String password) throws InvalidCredentials, UserActive {
         logger.info("Attempting login for user: " + username);
 
@@ -96,7 +96,7 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
 
 
 
-      @Override
+    @Override
     public String register(String username, String password) {
         try {
             String result = dbHelper.registerNewUser(username, password);
@@ -169,7 +169,7 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
         }
     }
 
-     @Override
+    @Override
     public boolean updateGameSettings(int lobbyWaitDuration, int roundDuration, int guessLimit) {
         try {
             lobbyDuration = lobbyWaitDuration * 1000; // Convert from seconds to miliseconds
@@ -183,7 +183,7 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
         }
     }
 
-     @Override
+    @Override
     public int[] getGameDurations() {
         try {
             int[] gameDurations = new int[3];
@@ -239,7 +239,7 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
 
 
 
-     @Override
+    @Override
     public LobbyData checkLobbyStatus(String username) {
         long now = System.currentTimeMillis();
 
@@ -311,7 +311,7 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
         logger.info("======================================");
     }
 
-     @Override
+    @Override
     public void leaveLobby(String username) {
         lobbyQueue.removeIf(entry -> entry.username.equals(username));
         removePlayer(username);
@@ -360,7 +360,7 @@ public class WhatsTheWordImplementation extends WhatsTheWordInterfacePOA {
         }
     }
 
-     @Override
+    @Override
     public synchronized void submitGuess(String username, String letter) {
         // Step 1: Find the game ID of this player
         String gameId = hashmapOfPlayers.get(username);

@@ -2,9 +2,6 @@ package server;
 
 import java.util.*;
 
-/**
- * This class manage the logic for a multiplayer word-guessing game.
- */
 public class GameInstance {
     private final List<String> players;
     private final List<String> wordPool;
@@ -17,6 +14,7 @@ public class GameInstance {
     private static int roundDuration = 30;
     private final int scoreDuration = 10;
     private long phaseStartTime = -1;
+    private static int guessLimit = 10;
 
     private final String gameId;
     private String currentWord;
@@ -28,6 +26,13 @@ public class GameInstance {
 
     private static final int WIN_THRESHOLD = 3;
     private final WhatsTheWordDatabaseHelper dbHelper;
+
+    public String getCurrentWord() { return currentWord; }
+    public String getGuessedLetters() { return ""; } // optional implementation
+    public String getWinnerUsername() { return lastRoundWinner; }
+    public String getCurrentPhase() { return currentPhase; }
+    public boolean isGameOver() { return gameOver; }
+
     public GameInstance(String gameId, List<String> players, List<String> wordPool) {
         this.gameId = gameId;
         this.players = new ArrayList<>(players);
@@ -42,9 +47,6 @@ public class GameInstance {
         this.currentPhase = "round";
     }
 
-    // It handles the transitions based on the elapsed time between phases
-    // I asked ChatGPT for assistance to verify and modify the time-based phase transitions
-    // for the calculation of elapsed time and reset properly
     public void updatePhaseIfNeeded() {
         long now = System.currentTimeMillis();
         long elapsed = (now - phaseStartTime) / 1000;
@@ -73,7 +75,6 @@ public class GameInstance {
         }
     }
 
-    // This method handles the word guess duplication
     public synchronized void submitGuess(String username, char guess) {
         if (!currentPhase.equals("round")) return;
 
@@ -84,6 +85,7 @@ public class GameInstance {
 
         Set<Character> guesses = playerGuesses.get(username);
         if (guesses.contains(guess)) return;
+        if (guesses.size() >= guessLimit) return;
 
         guesses.add(guess);
 
@@ -103,18 +105,32 @@ public class GameInstance {
         }
     }
 
+    public synchronized void removePlayer(String username) {
+        players.remove(username);
+        playerGuesses.remove(username);
+        playerScores.remove(username);
+
+        System.out.println("Player " + username + " has left the game.");
+
+        if (players.size() < 2) {
+            // End the game prematurely with no winner
+            gameOver = true;
+            currentPhase = "end";
+            finalWinner = "No winner";
+            System.out.println("Game ended prematurely due to insufficient players.");
+        }
+    }
+
+    public int getRemainingPlayersCount() {
+        return players.size();
+    }
+
     public int getRemainingTime() {
         long now = System.currentTimeMillis();
         long elapsed = (now - phaseStartTime) / 1000;
         int duration = currentPhase.equals("round") ? roundDuration : scoreDuration;
         return (int) Math.max(0, duration - elapsed);
     }
-
-    public String getCurrentWord() { return currentWord; }
-    public String getGuessedLetters() { return ""; } // optional implementation
-    public String getWinnerUsername() { return lastRoundWinner; }
-    public String getCurrentPhase() { return currentPhase; }
-    public boolean isGameOver() { return gameOver; }
 
     public String getFinalWinner() {
         return finalWinner.isEmpty()
@@ -126,7 +142,6 @@ public class GameInstance {
                 : finalWinner;
     }
 
-    // This method determines if the word haven't selected
     private String pickNewWord() {
         List<String> availableWords = new ArrayList<>(wordPool);
         availableWords.removeAll(usedWords);
@@ -136,7 +151,6 @@ public class GameInstance {
         return word;
     }
 
-    // In this method compares the letter of the word against the guesses
     private boolean hasPlayerGuessedWord(String username) {
         Set<Character> guesses = playerGuesses.get(username);
         if (guesses == null) return false;
@@ -167,5 +181,13 @@ public class GameInstance {
 
     public static int getRoundDuration() {
         return roundDuration;
+    }
+
+    public static void setGuessLimit(int limit) {
+        guessLimit = limit;
+    }
+
+    public static int getGuessLimit() {
+        return guessLimit;
     }
 }

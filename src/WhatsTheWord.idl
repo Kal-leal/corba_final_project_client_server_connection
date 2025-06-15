@@ -61,7 +61,7 @@ module WhatsTheWord {
         UserList fetchAllUsers();
 
         // Admin functions - GAME settings
-        boolean updateGameSettings(in long lobbyWaitDuration, in long roundDuration);
+        boolean updateGameSettings(in long lobbyWaitDuration, in long roundDuration, in long guessLimit);
         IntArray getGameDurations();
 
         // Leaderboard
@@ -75,5 +75,6 @@ module WhatsTheWord {
         // Game
         GameData fetchGameData(in string username);
         void submitGuess(in string username, in string letter);
+        void removePlayer(in string username);
     };
 };
