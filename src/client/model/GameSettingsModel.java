@@ -9,9 +9,9 @@ public class GameSettingsModel {
         this.stub = stub;
     }
 
-    public boolean updateGameSettings(int lobbyWaitDuration, int roundDuration) {
+    public boolean updateGameSettings(int lobbyWaitDuration, int roundDuration, int guessLimit) {
         try {
-            return stub.updateGameSettings(lobbyWaitDuration, roundDuration);
+            return stub.updateGameSettings(lobbyWaitDuration, roundDuration, guessLimit);
         } catch (Exception e) {
             System.err.println("Error updating game settings: " + e.getMessage());
             return false;
@@ -23,7 +23,7 @@ public class GameSettingsModel {
             return stub.getGameDurations();
         } catch (Exception e) {
             System.err.println("Failed to fetch game durations: " + e.getMessage());
-            return new int[]{10, 30}; // fallback defaults
+            return new int[]{10, 30, 5}; // fallback defaults, include guess limit
         }
     }
 

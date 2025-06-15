@@ -5,53 +5,61 @@ import java.awt.*;
 import java.awt.event.ActionListener;
 
 public class HomeView extends JPanel {
-    setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-    setPreferredSize(new Dimension(500, 500));
+    private final JButton btnPlay;
+    private final JButton btnLeaderboard;
+    private final JButton btnLogout;
+    private final JButton btnPlayerSettings;
+    private final JButton btnGameSettings;
+    private final JLabel lblAdminHeader;
 
-    // Coffee-inspired background color
-    setBackground(new Color(255, 248, 240)); // light cream
+    public HomeView() {
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        setPreferredSize(new Dimension(500, 500));
 
-    setBorder(BorderFactory.createEmptyBorder(30, 50, 30, 50));
+        // Coffee-inspired background color
+        setBackground(new Color(255, 248, 240)); // light cream
 
-    Font mainFont = new Font("Montserrat", Font.PLAIN, 18);
-    Font titleFont = new Font("Montserrat", Font.BOLD, 26);
-    Font headerFont = new Font("Montserrat", Font.BOLD, 20);
+        setBorder(BorderFactory.createEmptyBorder(30, 50, 30, 50));
 
-    JLabel titleLabel = new JLabel("Welcome to What's The Word!");
+        Font mainFont = new Font("Montserrat", Font.PLAIN, 18);
+        Font titleFont = new Font("Montserrat", Font.BOLD, 26);
+        Font headerFont = new Font("Montserrat", Font.BOLD, 20);
+
+        JLabel titleLabel = new JLabel("Welcome to What's The Word!");
         titleLabel.setAlignmentX(CENTER_ALIGNMENT);
         titleLabel.setFont(titleFont);
         titleLabel.setForeground(new Color(101, 67, 33)); // dark coffee brown
         titleLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 30, 0));
-    add(titleLabel);
+        add(titleLabel);
 
-    btnPlay = createStyledButton("▶ Play", mainFont);
-    btnLeaderboard = createStyledButton("🏆 Leaderboard", mainFont);
-    btnLogout = createStyledButton("⏏ Logout", mainFont);
-    btnPlayerSettings = createStyledButton("👥 Player Settings", mainFont);
-    btnGameSettings = createStyledButton("⚙ Game Settings", mainFont);
+        btnPlay = createStyledButton("▶ Play", mainFont);
+        btnLeaderboard = createStyledButton("🏆 Leaderboard", mainFont);
+        btnLogout = createStyledButton("⏏ Logout", mainFont);
+        btnPlayerSettings = createStyledButton("👥 Player Settings", mainFont);
+        btnGameSettings = createStyledButton("⚙ Game Settings", mainFont);
 
-    lblAdminHeader = new JLabel("Admin Panel");
+        lblAdminHeader = new JLabel("Admin Panel");
         lblAdminHeader.setFont(headerFont);
         lblAdminHeader.setForeground(new Color(139, 69, 19)); // saddle brown
         lblAdminHeader.setAlignmentX(CENTER_ALIGNMENT);
         lblAdminHeader.setVisible(false);
 
-    add(btnPlay);
-    add(Box.createVerticalStrut(10));
-    add(btnLeaderboard);
-    add(Box.createVerticalStrut(10));
-    add(btnLogout);
-    add(Box.createVerticalStrut(30));
+        add(btnPlay);
+        add(Box.createVerticalStrut(10));
+        add(btnLeaderboard);
+        add(Box.createVerticalStrut(10));
+        add(btnLogout);
+        add(Box.createVerticalStrut(30));
 
-    add(lblAdminHeader);
-    add(Box.createVerticalStrut(10));
-    add(btnPlayerSettings);
-    add(Box.createVerticalStrut(10));
-    add(btnGameSettings);
+        add(lblAdminHeader);
+        add(Box.createVerticalStrut(10));
+        add(btnPlayerSettings);
+        add(Box.createVerticalStrut(10));
+        add(btnGameSettings);
 
         btnPlayerSettings.setVisible(false);
         btnGameSettings.setVisible(false);
-}
+    }
 
     private JButton createStyledButton(String text, Font font) {
         JButton button = new JButton(text);

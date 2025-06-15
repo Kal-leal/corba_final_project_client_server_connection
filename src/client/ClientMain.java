@@ -4,8 +4,6 @@ import client.controller.LoginController;
 import client.controller.RegistrationController;
 import WhatsTheWord.WhatsTheWordInterface;
 import WhatsTheWord.WhatsTheWordInterfaceHelper;
-import WhatsTheWord.WhatsTheWordInterface;
-import WhatsTheWord.WhatsTheWordInterfaceHelper;
 import org.omg.CORBA.ORB;
 import org.omg.CosNaming.NamingContextExt;
 import org.omg.CosNaming.NamingContextExtHelper;
